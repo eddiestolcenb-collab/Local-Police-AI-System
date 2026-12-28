@@ -1,18 +1,21 @@
 """Routing rules: validation, cooldowns, least-busy slots, fallback. Standard library only."""
 import asyncio
 import json
+import random
 import re
 import time
 from pathlib import Path
 
 GRAMMAR = (Path(__file__).with_name("cop.gbnf")).read_text(encoding="utf-8")
+# Hand-written street lines per speaker and situation: examples for the model, and the backup.
+LINES = json.loads(Path(__file__).with_name("lines.json").read_text(encoding="utf-8"))
 TACTICS = {"PURSUE", "FLANK", "ROADBLOCK", "FALL_BACK"}
 ZONES = {"highway", "alley", "bike_lane", "sidewalk", "plaza", "street"}
 NUMBERS = {"heat": (0, 5), "suspectSpeed": (0, 300), "distance": (0, 5000),
            "copsNearby": (0, 50), "battery": (0, 100), "riders": (1, 50)}
 
 # kind -> which worker role answers it, and how long a reply may be
-KINDS = {"tactic": ("coordinator", 48), "bark": ("bark", 48),
+KINDS = {"tactic": ("coordinator", 48), "bark": ("coordinator", 32),
          "squad": ("coordinator", 48), "chat": ("coordinator", 96)}
 
 PROMPTS = {
@@ -20,8 +23,8 @@ PROMPTS = {
               "e-bike rider and give a short radio callout. FALL_BACK if the rider is far away, "
               "ROADBLOCK if they are fast and several cops are near, FLANK in alleys or plazas, "
               "otherwise PURSUE. Reply with JSON only. /no_think",
-    "bark": "You are a cop or townsperson in a video game. Reply with one short, family-friendly "
-            "line under 10 words. /no_think",
+    "bark": "You are a {who} in a family-friendly video game, shouting at an e-bike rider. "
+            "Say one new short line that fits the situation. Under 10 words. /no_think",
     "chat": "You are a shopkeeper or quest giver in a family-friendly e-bike game. Stay in "
             "character and answer in one or two short sentences. /no_think",
 }
@@ -54,6 +57,21 @@ def clean_state(state):
     return out
 
 
+def bark_lines(text):
+    """"cop:crashed" -> its hand-written lines, or None for an unknown situation."""
+    who, _, what = (text or "").strip().partition(":")
+    return LINES.get(who, {}).get(what)
+
+
+def bark_messages(text):
+    who, _, what = text.strip().partition(":")
+    situation = "Situation: " + what.replace("_", " ")
+    messages = [{"role": "system", "content": PROMPTS["bark"].format(who=who)}]
+    for line in random.sample(LINES[who][what], len(LINES[who][what])):
+        messages += [{"role": "user", "content": situation}, {"role": "assistant", "content": line}]
+    return messages + [{"role": "user", "content": situation + ". Say something new."}]
+
+
 def build_payload(kind, state, text):
     """Return a llama-server chat request, or None if there is nothing to ask."""
     if kind in ("tactic", "squad"):
@@ -61,12 +79,17 @@ def build_payload(kind, state, text):
         if not state:
             return None
         user = json.dumps(state)
+    elif kind == "bark":
+        if not bark_lines(text):
+            return None
+        user = ""
     else:
         user = (text or "").strip()[:300]
         if not user:
             return None
     payload = {
-        "messages": [{"role": "system", "content": PROMPTS[kind]},
+        "messages": bark_messages(text) if kind == "bark" else [
+                     {"role": "system", "content": PROMPTS[kind]},
                      *(EXAMPLES if kind in ("tactic", "squad") else []),
                      {"role": "user", "content": user}],
         "max_tokens": KINDS[kind][1],
@@ -81,6 +104,10 @@ def build_payload(kind, state, text):
 
 def parse_reply(kind, content):
     content = re.sub(r"<think>.*?(</think>|$)", "", content or "", flags=re.S).strip()
+    if kind == "bark":
+        content = re.sub(r"\s*[\u2013\u2014]\s*", ", ", content)
+        content = " ".join(re.sub(r"[^\w\s'’.,!?-]", "", content).split())  # no emoji or symbols
+        return content if 0 < len(content.split()) <= 12 else None
     if kind not in ("tactic", "squad"):
         return content or None
     try:
@@ -118,18 +145,18 @@ class Router:
         self.last[key] = now
         return False
 
-    def pick(self, role):
+    def pick(self, role, borrow=True):
         now = self.clock()
         alive = [w for w in self.workers if now >= w.down_until]
         # Prefer the right model; borrow the other one only if that role has no live worker.
-        pool = [w for w in alive if w.role == role] or alive
+        pool = [w for w in alive if w.role == role] or (alive if borrow else [])
         free = [w for w in pool if w.busy < w.slots]
         return min(free, key=lambda w: (w.busy, -w.slots), default=None)
 
-    async def acquire(self, role):
+    async def acquire(self, role, borrow):
         async with self.freed:
             while True:
-                worker = self.pick(role)
+                worker = self.pick(role, borrow)
                 if worker:
                     worker.busy += 1
                     return worker
@@ -147,8 +174,10 @@ class Router:
         if payload is None or self.cooling(event.get("player_id"), kind):
             result["source"] = "skipped"
             return result
+        if kind == "bark":  # ready in case the model is busy, slow or down
+            result.update(source="lines", reply=random.choice(bark_lines(event["text"])))
         try:
-            worker = await asyncio.wait_for(self.acquire(KINDS[kind][0]), self.queue_wait)
+            worker = await asyncio.wait_for(self.acquire(KINDS[kind][0], kind != "bark"), self.queue_wait)
         except asyncio.TimeoutError:
             return result
         try:

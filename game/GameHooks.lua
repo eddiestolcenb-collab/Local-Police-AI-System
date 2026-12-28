@@ -3,7 +3,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local CopDriver = require(ServerScriptService:WaitForChild("CopDriver"))
+local AIClient = require(script.Parent:WaitForChild("AIClient"))
+local Barks = require(script.Parent:WaitForChild("Barks"))
+local Filter = require(script.Parent:WaitForChild("Filter"))
 local message = ReplicatedStorage:WaitForChild("GameMessage")
+local radio = ReplicatedStorage:WaitForChild("CopRadio")
+
+-- A street line from the AI. Speakers and situations are listed in router/lines.json.
+local function shout(player, who, situation)
+	AIClient.request("bark", player, { text = who .. ":" .. situation }, function(reply)
+		local safe = Filter(reply or Barks(situation), player)
+		if safe and player.Parent then
+			radio:FireClient(player, safe)
+		end
+	end)
+end
 
 local Hooks = {}
 
@@ -48,6 +62,7 @@ function Hooks.endChase(player)
 	if busted then
 		player:SetAttribute("Heat", 1)
 		message:FireClient(player, "BUSTED!")
+		shout(player, "cop", "caught")
 		task.delay(2, function()
 			if player.Parent then
 				player:LoadCharacter()
@@ -57,6 +72,7 @@ function Hooks.endChase(player)
 		player:SetAttribute("Heat", math.min(5, (player:GetAttribute("Heat") or 1) + 1))
 		player.leaderstats.Escapes.Value += 1
 		message:FireClient(player, "YOU GOT AWAY!")
+		shout(player, "cop", "escaped")
 	end
 end
 

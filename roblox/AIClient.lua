@@ -61,7 +61,7 @@ local function send(batch)
 	end
 	for _, event in batch do
 		local item = results[event.id]
-		finish(event.id, item and item.source == "llm" and item.reply or nil)
+		finish(event.id, item and item.reply or nil)
 	end
 end
 

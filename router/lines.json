@@ -1,0 +1,22 @@
+{
+  "cop": {
+    "chase_start": ["Stop right there, rider!", "Pull that bike over now!", "Police! Off the bike!", "Hey you, on the e-bike! Stop!"],
+    "sped_past": ["Slow that bike down!", "Way too fast, rider!", "Hey! This isn't a race track!", "That's a speeding ticket!"],
+    "crashed": ["That had to hurt! Stay down!", "Nice parking job, rider!", "The wall wins! Give it up!", "End of the road for you!"],
+    "battery_dead": ["Out of juice? Out of luck!", "Start pedalling, it won't help!", "Dead battery! You're done!", "Should've charged that thing!"],
+    "lost_sight": ["Where did that bike go?", "I lost them! Check the alleys!", "They were right here!", "Keep looking, they can't be far!"],
+    "hiding": ["I know you're around here!", "Come out, rider!", "You can't hide forever!", "I can hear that motor!"],
+    "trapped": ["Dead end! Give it up!", "Nowhere left to go!", "We've got you boxed in!", "That's the end of the alley!"],
+    "caught": ["Got you! Ride's over!", "Busted! Hands off the bars!", "You're coming with me!", "Told you we'd catch you!"],
+    "escaped": ["You got lucky this time!", "We'll get you next time!", "I'll remember that bike!", "This isn't over, rider!"]
+  },
+  "townsperson": {
+    "sped_past": ["Whoa, slow down!", "Is that thing even legal?", "Hey, watch the speed!", "Where's the fire?"],
+    "near_miss": ["Watch where you're riding!", "You almost hit me!", "Hey! I'm walking here!", "Eyes on the road!"],
+    "sidewalk": ["Sidewalks are for walking!", "Get that bike on the road!", "Hey, use the bike lane!", "Not on the sidewalk!"],
+    "being_chased": ["They're right behind you!", "Go, go, go!", "What did you do this time?", "Run! Here come the cops!"],
+    "trick": ["Wow, do that again!", "Nice jump!", "That was amazing!", "Did you see that?"],
+    "charging": ["Charging up, huh?", "Nice bike! Is it fast?", "How far does that go?", "Save some power for me!"],
+    "crashed": ["Ouch! Are you okay?", "That looked painful!", "Maybe wear a helmet!", "Oh no, your bike!"]
+  }
+}

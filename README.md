@@ -36,9 +36,17 @@ Matches with simple chase rules, on 60 sample chases (all replies were valid JSO
 | With example chases (used now) | 7 | 34 |
 
 The 1.7B radio lines are sensible but mostly repeat the examples. All tactic calls go to the
-coordinator (1.7B on the PC). The laptops handle barks, and take tactics only if the PC is down.
+coordinator (1.7B on the PC). The laptops (0.6B) are backups: they take tactics and chat only if the PC is down.
 `ruleTactic` in `CopDirector` steps in when the AI is busy or too slow. To use the rules for every
 chase instead, change `reply and reply.tactic or ruleTactic(own)` to `ruleTactic(own)`.
+
+## Street lines (barks)
+The game sends a speaker and a situation, such as `cop:crashed`. `router/lines.json` lists them all, with
+hand-written lines that show the 1.7B model the style. If the model is busy or down, one of those lines is
+used instead. Add your own situations there. The 0.6B model was too unreliable for this.
+```lua
+AIClient.request("bark", player, { text = "cop:crashed" }, function(reply) ... end)
+```
 
 ## 1. Each worker (llama.cpp)
 ```bash
