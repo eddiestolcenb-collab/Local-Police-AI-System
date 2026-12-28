@@ -1,0 +1,726 @@
+[townsperson:sped_past]
+Slow down, there are kids here!
+What was that? A rocket?
+You nearly took my hat off!
+Too fast! Way too fast!
+Some people have no patience!
+Easy there, racer!
+My coffee! You made me spill it!
+There's a speed limit, you know!
+Is there a race today?
+Hey, this is a quiet street!
+Did that bike just fly?
+Careful, you'll hurt someone!
+Where are you off to so quickly?
+I felt the wind from that!
+Slow it down, please!
+You're going to miss your turn!
+Oh my, that was quick!
+Not so fast, young rider!
+What's the hurry?
+That can't be a normal bike!
+You scared my dog!
+Ever heard of brakes?
+People live here, you know!
+There goes trouble, at full speed!
+I almost dropped my groceries!
+Speedy little thing, isn't it?
+Hey! Leave some road for us!
+Think of the pigeons!
+Someone's late for dinner!
+Bikes shouldn't go that fast!
+Goodness, slow down!
+Take it easy, will you?
+You're blowing my papers around!
+That's a bike? It moved like a car!
+My hair was perfect before that!
+Look both ways, speedy!
+One day you'll regret that speed!
+Hey, not so close and so fast!
+I blinked and you were gone!
+Where do they get those bikes?
+This is a street, not a track!
+Whoosh! What was that?
+I'm too old for this street!
+Slow down before you crash!
+You just beat the bus!
+That's one way to skip traffic!
+Could you be any faster? Don't!
+Somebody stop that thing!
+I hope you've got a helmet!
+What a noise! Oh wait, what a speed!
+Mind the speed, will you?
+You'll fall off going like that!
+Are you delivering lightning?
+I'm telling your mother!
+Keep it slow near the shops!
+Hey, you dropped your brakes!
+Is it always this wild here?
+Well, somebody's having fun!
+Speed kills the mood, buddy!
+My ice cream nearly flew off!
+Try riding, not flying!
+That's not how we ride here!
+Nice bike, now slow it down!
+You went by twice as fast as cars!
+Pedal slower, live longer!
+[townsperson:near_miss]
+Whoa! That was close!
+Look where you're going!
+That was my foot, almost!
+Hey! People are walking!
+You could have hit me!
+Are you trying to run me over?
+Inches! You missed me by inches!
+I nearly jumped out of my shoes!
+Give me some space!
+My heart! Don't do that!
+Hello? Pedestrian here!
+Use your eyes, rider!
+I had to jump for my life!
+Ring a bell or something!
+Hello! I'm standing right here!
+Careful! I'm standing here!
+Next time, go around me!
+Oh! You frightened me!
+You almost flattened my bag!
+Try missing me by more!
+I felt your handlebar!
+Hey, I was using that space!
+Watch it, wheels!
+What is wrong with you?
+You nearly had my toes!
+Stop riding at people!
+That was far too close!
+Are you okay? Because I'm not!
+One more step and I was done!
+Rude! Very rude!
+I'm not a traffic cone!
+There's a whole road over there!
+Brakes! They're next to your hands!
+Do you ride like this every day?
+Phew! I need to sit down!
+You owe me a new pair of nerves!
+Good thing I can jump!
+You looked right through me!
+My sandwich! You nearly got it!
+Pay attention, please!
+Almost! You almost got me!
+Mind the people, will you?
+Learn to steer!
+Move over, not through me!
+I'm walking, you're supposed to stop!
+Not funny! Not funny at all!
+That was nearly a very bad day!
+You missed! Please don't try again!
+Slow down around people!
+I just washed these pants!
+Watch the road, not your phone!
+Next time I'm wearing armor!
+Seriously? Right past my nose?
+Hey, that's my personal space!
+You ride like a shopping cart!
+I saw my whole life go by!
+Wow, thanks for almost stopping!
+Left! No, your other left!
+Can't a person walk in peace?
+Oof! Too close, rider!
+Do I look like a finish line?
+You turned right at me!
+Be careful, someone will get hurt!
+That's the third bike today!
+Please aim somewhere else!
+[townsperson:sidewalk]
+This part is for people!
+Off the sidewalk, please!
+The road is right there!
+Hey, wheels on the street!
+You can't ride up here!
+I'm walking on this sidewalk!
+There's a bike lane for that!
+Feet only up here!
+Sidewalk! Walk! It's in the name!
+Get down on the road!
+Bikes go over there!
+Excuse me, wrong place for that!
+You're blocking the whole path!
+Mind the shop doors!
+Strollers use this, you know!
+Not up here, rider!
+Try the green lane!
+Hop off or hop down!
+Walk it or get on the road!
+Now I have to dodge bikes too?
+This isn't a bike path!
+My grandpa walks here!
+You'll knock over the flowers!
+Keep that bike off the sidewalk!
+Room for shoes, not wheels!
+People come out of these doors!
+Down there, not up here!
+Hey, the curb is there for a reason!
+Get off the path!
+We walk here, you ride there!
+Did you miss the entire road?
+Sidewalk's full, use the street!
+Push it if you're up here!
+No bikes where I'm walking!
+Wrong side of the curb!
+Do you see any other bikes here?
+There's a lane painted just for you!
+You're scaring the shoppers!
+That's a bike, this is a sidewalk!
+Not between the tables!
+Please, there are kids walking!
+Someone will open a door on you!
+Ride on the road like everybody else!
+Move it to the street!
+Beep beep? No, you move!
+Make way? You make way!
+Up here we use our legs!
+I pay taxes for this sidewalk!
+Watch the bench!
+The street's empty! Use it!
+Off! Off the sidewalk!
+This path is too narrow for you!
+Curb hopper! Get back down!
+You're one curb too high!
+Hey, my shop front!
+Not the sidewalk again!
+Oh great, another sidewalk racer!
+Shoes this side, tires that side!
+There's a perfectly good road!
+I just swept here!
+What's wrong with the road?
+Bikes belong down there!
+Take it to the bike lane!
+Can you read? Walk only!
+I'm trying to window shop here!
+[townsperson:being_chased]
+Ooh, somebody's in trouble!
+The police are behind you!
+Faster! They're catching up!
+Is this for a movie?
+Left! Go left!
+So many cops for one bike!
+What on earth did you do?
+Look out, here they come!
+Just pull over already!
+Do you hear those sirens?
+Wow, a real chase!
+Go! I didn't see anything!
+Get out of the way, everyone!
+You should probably stop!
+They look angry!
+This is better than TV!
+I'm getting my camera!
+Run, rider, run!
+Another chase? It's only noon!
+Give up, there's too many!
+Try the alley!
+There goes that rider again!
+Keep it off my street!
+Honey, come look at this!
+You'll never outrun a helicopter!
+My money's on the cops!
+My money's on the bike!
+Quick! Around the corner!
+Somebody's having a bad day!
+I hope you know a shortcut!
+Careful, they've got the road ahead!
+Should I be running too?
+Sirens again! Every single day!
+Stop before someone gets hurt!
+They went that way! Oh, it's you!
+Move, people, police coming!
+You've got company, rider!
+Is that a helicopter?
+What a day to go shopping!
+Hide! No, not here!
+You're in so much trouble!
+Don't look back!
+Keep going, they're slowing down!
+All that for a bike?
+I've never seen so many lights!
+Good luck, you'll need it!
+This street has everything!
+Mind my car, both of you!
+Are they after you? Oh, they are!
+Take the bike lane!
+Nice bike! Shame about the cops!
+Police! Finally! Get them!
+Whatever you did, say sorry!
+They're gaining on you!
+Watch out, coming through!
+You can't run forever!
+Duck down that side street!
+I'm staying inside today!
+Chase coming! Step back!
+You again? With cops again?
+Smile, you're on my phone!
+Behind you! Look behind you!
+That's a lot of flashing lights!
+Pedal faster! No, faster!
+Not near my fruit stand!
+[townsperson:trick]
+Wow! How did you do that?
+Again! Do it again!
+That was so cool!
+Did you practice that?
+Big air! Love it!
+Ha! Amazing!
+You should be on TV!
+Whoa, nice one!
+I could never do that!
+Somebody filmed that, right?
+Give that rider a medal!
+Smooth landing!
+Hey, that was pretty good!
+What a jump!
+My kid would love that!
+Look at that! Look at that!
+Bravo! Bravo!
+You made that look easy!
+Wait, bikes can do that?
+Best thing I've seen all week!
+How high was that?
+I nearly clapped my hands off!
+Show me another one!
+Ten out of ten!
+Is this a show? It should be!
+Okay, that was impressive!
+That rider's got skills!
+You've done that before!
+Teach me that one!
+Crazy! But good crazy!
+Woo! Go, rider!
+Not bad, not bad at all!
+I wish I had my camera out!
+The landing! Perfect!
+You belong at the skate park!
+Hey everyone, watch this rider!
+That was worth stopping for!
+I'm a fan now!
+That gave me goosebumps!
+Super stylish!
+You didn't even wobble!
+One more! Please, one more!
+Where did you learn that?
+Unreal! Just unreal!
+Now that's how you ride!
+That's my favorite trick!
+Gravity who?
+You just made my lunch break!
+What a move!
+Careful, but wow!
+Hats off to you, rider!
+Even the pigeons stopped to look!
+I'd pay to see that again!
+Clean! Really clean!
+Name that trick after me!
+Oh wow, right over the gap!
+You're good at this!
+Do you do birthday parties?
+Epic! That was epic!
+Nailed it!
+Flying bikes! What a time!
+Fantastic! Keep it up!
+That trick was wild!
+You've got fans on this street!
+Can you do it backwards?
+[townsperson:charging]
+Topping up the battery?
+Long day of riding?
+How long does it take to charge?
+That's a nice looking bike!
+Where are you off to next?
+Charge it all the way, trust me!
+Is it cheaper than gas?
+My phone could use some of that!
+Does it go up hills?
+Quiet things, those bikes!
+Good spot to take a break!
+Need a snack while you wait?
+Almost full yet?
+I'm saving up for one of those!
+Nice color on that bike!
+Don't forget to unplug it!
+How fast does it really go?
+That charger was busy all day!
+Take your time, no rush!
+Is it heavy to pedal?
+Lovely day for a ride!
+Do those work in the rain?
+Mind the cable!
+You ride around here a lot?
+I like the lights on it!
+Better than walking, I bet!
+Got far on that last charge?
+My old bike only had a bell!
+Rest your legs, you've earned it!
+That bike's got more power than me!
+Can I sit on it?
+Are the brakes good on that?
+Plug and go! How handy!
+Never see it empty, always charge!
+How much did that cost you?
+You've got some dust on it!
+Where do I get one like that?
+Does it have a horn?
+That thing sips power!
+Next time I'm buying electric!
+Safe riding when you're done!
+Been far today?
+Funny, I need a recharge too!
+Smart, charging before it's empty!
+There's a bakery while you wait!
+How many blocks on one charge?
+Ooh, is it the new model?
+Do you ride at night too?
+Keep that battery happy!
+Best charger in town, that one!
+My knees would love one of those!
+So quiet I didn't hear you!
+Charging's free here, lucky you!
+You keep that bike clean!
+Is that a stamp? Good, it's legal!
+Nearly there, just a bit more!
+Does it come in red?
+I'd get lost on one of those!
+That seat looks comfy!
+Hope the battery lasts!
+You riding with friends today?
+Ah, the sound of saving gas!
+Wait for full, it's worth it!
+Take me for a ride sometime!
+Fuel up and have fun!
+[townsperson:crashed]
+Oh dear! Are you all right?
+That must have hurt!
+Do you need help?
+Is anything broken?
+Hey, are you okay?
+Easy, get up slowly!
+Someone help that rider!
+Whoops! Straight into it!
+I saw that coming!
+Your poor bike!
+Good thing you had a helmet!
+Sit down for a minute!
+Oof! I felt that!
+That corner gets everybody!
+Are you hurt?
+Don't worry, everyone falls!
+That wall has been there for years!
+Let me get you some water!
+Nothing broken, I hope!
+Take a breath, you're fine!
+Slower next time, okay?
+You bent the handlebars!
+That was a big bang!
+Wow, you bounced!
+Here, let me help you up!
+Does your bike still work?
+I told them that curb was too high!
+Down goes the rider!
+Dust yourself off!
+Wait, don't stand up too fast!
+Yikes! What happened?
+Lean the other way next time!
+That's why I walk!
+Who put that wall there?
+Hey, your wheel's still spinning!
+Ouch, right on the elbow!
+You're lucky that wasn't worse!
+Everybody saw that, sorry!
+Try the brakes a bit sooner!
+Come on, up you get!
+I think you dropped something!
+Is the lamp post okay?
+Poor thing! And the bike too!
+Did you hit your head?
+Bikes don't like walls!
+At least you didn't hit me!
+That sounded expensive!
+You'll feel that tomorrow!
+Give me your hand!
+Happens to the best of us!
+Not the smoothest stop, was it?
+You went right over the top!
+Should I call somebody?
+Take five, rider!
+The ground says hello!
+That's going to be a bruise!
+Shake it off, you're okay!
+And I thought I was clumsy!
+Practice makes perfect!
+Watch the curb next time!
+Well, you stopped!
+Oh no! Not the paint!
+Are your knees all right?
+Maybe start with a slower bike!
+Good crash, bad parking!
+[townsperson:wheelie]
+Put that wheel back down!
+You'll land on somebody!
+Not next to the kids, please!
+This isn't the circus!
+Someone's going to get hurt!
+Both wheels, please!
+Stop showing off!
+Who are you trying to impress?
+Do that somewhere else!
+You'll end up flat on your back!
+Hey! Not on our street!
+One wheel? In this traffic?
+That's how accidents happen!
+Ride it properly!
+Keep it on the ground!
+You can't see where you're going!
+My goodness, get down!
+We're walking here, no stunts!
+There's a park for tricks!
+What if you fall on someone?
+Use the whole bike!
+You think that's clever?
+I'm not catching you!
+Front wheel, down, now!
+That's dangerous, stop it!
+Careful with that thing!
+Nobody asked for a show!
+Tricks and people don't mix!
+I've got a baby here, stop that!
+Settle down, will you?
+Can't you ride normally?
+Oh, here comes the show-off!
+Please don't do that near me!
+You're making me nervous!
+Wheels are for the road!
+That's not safe and you know it!
+Is something wrong with your wheel?
+Get that wheel out of the air!
+Hey, stunt kid, calm down!
+Every day, the same wheelies!
+You nearly tipped over!
+Sit down and ride!
+Not in front of my shop!
+You'll scratch a parked car!
+One day that goes wrong!
+Take your tricks elsewhere!
+I'm watching you, rider!
+I'll call someone about this!
+Bikes have two wheels for a reason!
+Stop it before you slip!
+You're scaring people!
+Enough with the wheelies!
+Does your mother know you do that?
+Grow up and ride straight!
+Silly place for a stunt!
+Down, please! Down!
+I don't want to see you fall!
+Not cool, rider!
+Watch the people, not the sky!
+Someone take that bike away!
+That's the last thing we need!
+Great, now my kid will try that!
+No tricks around here!
+This is a busy street!
+You've got two wheels, use them!
+[townsperson:wrong_side]
+Hey, wrong side!
+You're riding into traffic!
+The other side, please!
+Traffic comes this way!
+Turn around, it's the wrong way!
+Keep to the right!
+Are you lost? Wrong lane!
+You're facing the wrong way!
+Everyone else goes that way!
+Get back in your lane!
+Look at the arrows!
+Cars are coming at you!
+That's not your side!
+You'll meet a bus like that!
+Mind the traffic, wrong side!
+Over there, that's your side!
+Right side! The other right!
+What are you doing over here?
+This lane isn't yours!
+Somebody's going to hit you!
+Switch sides, quickly!
+Do you know how roads work?
+Cross over, rider!
+You're upstream, buddy!
+Other lane! Other lane!
+That's how people crash!
+Going the wrong way, my friend!
+Hey, follow the road rules!
+Go with the traffic, not at it!
+You're on my side!
+Backwards! You've got it backwards!
+Watch out, cars!
+Never ride against traffic!
+Stay on the correct side!
+That's asking for trouble!
+The yellow line's over there!
+Are you in a different country?
+Move over to your side!
+Wrong lane, wrong idea!
+You can't ride on that side!
+Please get in the right lane!
+Do you want to meet a truck?
+Your side is empty, use it!
+Hello? Oncoming traffic!
+Keep right, rider!
+Other way! Go the other way!
+I can't believe you're over here!
+That's against the rules!
+You're scaring the drivers!
+Read the road, will you?
+You're all turned around!
+Lanes are there for a reason!
+Get over before you get hit!
+That lane goes the other way!
+Look up! Wrong side!
+Drivers can't see you there!
+Not that side, silly!
+Careful, you're in the wrong lane!
+Swap sides before the corner!
+Every car had to dodge you!
+Pick the right side, please!
+Opposite side, rider!
+I'm reporting this, wrong side!
+Which way do you think you're going?
+You're driving everyone crazy over there!
+[townsperson:illegal_bike]
+Where's the stamp on that?
+Is that bike even checked?
+I don't see any stamp!
+That bike looks homemade!
+Those aren't allowed on this street!
+Did you build that in a garage?
+Shouldn't that have a stamp?
+That's one of those illegal bikes!
+Get that thing off the road!
+I'm calling about that bike!
+You can't ride that around here!
+Stamped bikes only, rider!
+Hey, my bike had to be checked!
+Does the city know about that bike?
+No stamp? I'm watching you!
+That can't be street legal!
+What kind of bike is that?
+Another one with no stamp!
+Take that to be inspected!
+We have rules about those!
+Someone should report that bike!
+That motor's far too big!
+I know an illegal bike when I see it!
+You need papers for that!
+Is it safe? It doesn't look safe!
+Get it stamped like everyone else!
+Not legal, not on my street!
+The police will want to see that!
+Who let you ride that?
+That one's not on the approved list!
+Bikes like that cause trouble!
+Everyone else got their stamp!
+Hey! Stamp! Where is it?
+You'll get stopped on that!
+Looks fast. Looks illegal!
+Ride something legal, please!
+That thing's a hazard!
+You skipped the inspection, didn't you?
+I'd hide that bike if I were you!
+My neighbor got fined for one of those!
+Nobody's checked those brakes, I bet!
+What's under that cover, a rocket?
+Those bikes should be banned!
+Go and get it stamped!
+I can tell that's not legal!
+Unmarked bike! I see you!
+That's not a normal e-bike!
+You're asking for a ticket!
+That's trouble on two wheels!
+Oh no, not one of those!
+Did it come with a stamp?
+Take it home before they see it!
+I'd never ride one unstamped!
+Is there a plate on that?
+Got a permit for that thing?
+You won't get far without a stamp!
+Unstamped, huh? Bold!
+Where did you even buy that?
+Don't park that near my shop!
+There's an inspection place in town!
+Those things aren't tested!
+The rules are for everyone, rider!
+Suspicious bike, right there!
+I'm writing down what you look like!
+Legal bikes have a stamp on them!
+[townsperson:most_wanted]
+It's you! From the posters!
+Isn't that the runaway rider?
+I know that face!
+Lock the door, it's them!
+Everyone inside, it's that rider!
+You're the one they talk about!
+Is there still a reward for you?
+My cousin says you're a legend!
+You were on TV last night!
+Please don't stop here!
+I don't want any trouble!
+Oh no, trouble's here!
+The most wanted rider! Here!
+Can I get a photo? Quickly?
+They're looking everywhere for you!
+You've got some nerve coming back!
+Wait till I tell my friends!
+I thought you were in jail!
+The police were asking about you!
+Haven't they caught you yet?
+Hide the bikes, it's that rider!
+You look smaller than on TV!
+Mommy, it's the bike bandit!
+That's them! That's really them!
+Keep riding, please keep riding!
+Somebody call the police!
+You're on every lamp post in town!
+The famous one! On our street!
+I've read about you!
+Don't look, just keep walking!
+Do they pay well for spotting you?
+Your poster's right behind you!
+Everyone knows that bike!
+You should really lay low!
+I'm not saying anything!
+Leave us out of it!
+Heard you outran ten cops!
+So the stories are true!
+Go away, you'll bring the sirens!
+There'll be cops here any minute!
+Is it true about the helicopter?
+What are you doing out here?
+You're bad for business!
+That bike's been on the news!
+Quick, get my phone!
+You again! Of all people!
+The sirens always follow you!
+Don't bring that chase here!
+My kids want to be you. Stop it!
+That's a wanted rider, right there!
+Oh, I've heard about you!
+They say you never sleep!
+Turn yourself in, will you?
+I'm not scared of you! Maybe a bit!
+Whoa, the real one!
+Someone's got a big record!
+You're trending, you know!
+Not on my block, outlaw!
+Big reward for that one!
+I'd recognize that helmet anywhere!
+City's most wanted, buying bread?
+You must be tired of running!
+Give it up, everyone knows you!
+Tell me you're just passing by!
+Look who dares to show up!

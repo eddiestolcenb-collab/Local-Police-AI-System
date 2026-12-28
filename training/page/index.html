@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>What should the cops do</title>
+<meta name="claude:search" content="A quick tap-to-pick quiz of 40 e-bike police chases for a game. Each one shows a small drawing of the road, the rider and the cops, with four choices: chase, cut around, block the road or back off. Picks save as you go and can be changed at the end. Bright police blue with red and white. Also called a labelling or survey page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2447e8,#14206b);--card:light-dark(#fff,#0c1445);--ink:light-dark(#0b1440,#f2f5ff);--on:#fff;--red:#ff4438;--soft:light-dark(#dfe6ff,#24349a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:500 17px/1.45 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:680px;margin:auto;padding:18px 16px 32px}
+h1{font-size:clamp(28px,7vw,40px);font-weight:900;line-height:1.05;margin:0}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px}
+header b{flex:none;white-space:nowrap;font-size:18px}
+.bar{height:8px;border-radius:4px;background:#ffffff40;margin:12px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .2s}
+figure{margin:0;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink)}
+svg{display:block;width:100%}
+figcaption{padding:14px 16px 16px;font-size:19px;font-weight:700;line-height:1.35}
+figcaption span{display:block;font-size:17px;font-weight:500;margin-top:2px}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:14px;min-height:48px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.picks button{background:#fff;color:#0b1440;padding:13px 14px;text-align:left;min-height:92px}
+.picks strong{display:block;font-size:20px;font-weight:900;line-height:1.15}
+.picks small{font-size:15px;line-height:1.3;display:block;margin-top:3px}
+.picks .on{background:#cf2418;color:#fff}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.row button{background:none;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
+.row button:disabled{opacity:.4;cursor:default}
+#save{font-size:15px;min-height:22px;margin:4px 0 0;text-align:center}
+#end h2{font-size:30px;font-weight:900;line-height:1.1;margin:20px 0 6px}
+#end p{margin:0 0 14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+#list button{background:var(--card);color:var(--ink);padding:9px 11px;text-align:left;font-size:15px;line-height:1.25}
+#list b{display:block;font-size:16px}
+#copy{background:#fff;color:#0b1440;font-weight:700;padding:0 20px;margin-bottom:16px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body><main>
+<header><h1>What should the cops do?</h1><b id="count">1 of 40</b></header>
+<div class="bar"><i id="fill"></i></div>
+<section id="ask">
+<figure><svg id="scene" viewBox="0 0 360 170" role="img" aria-label="The chase seen from above"></svg><figcaption id="facts"></figcaption></figure>
+<div class="picks" id="picks"></div>
+<div class="row"><button id="back">Go back</button><button id="skip">Not sure</button></div>
+</section>
+<section id="end" hidden><h2 id="doneTitle">All 40 picked</h2><p id="doneText"></p><button id="copy" hidden>Copy my picks</button><div id="list"></div></section>
+<p id="save" role="status"></p>
+</main>
+<script>
+{
+const Q=[{"id": "q01", "stars": 1, "mph": 30, "zone": "street", "feet": 130, "cops": 0, "battery": 80, "riders": 1}, {"id": "q02", "stars": 1, "mph": 30, "zone": "street", "feet": 170, "cops": 0, "battery": 80, "riders": 1}, {"id": "q03", "stars": 4, "mph": 30, "zone": "street", "feet": 170, "cops": 0, "battery": 80, "riders": 1}, {"id": "q04", "stars": 1, "mph": 55, "zone": "highway", "feet": 130, "cops": 0, "battery": 80, "riders": 1}, {"id": "q05", "stars": 3, "mph": 55, "zone": "highway", "feet": 170, "cops": 0, "battery": 80, "riders": 1}, {"id": "q06", "stars": 2, "mph": 45, "zone": "street", "feet": 250, "cops": 0, "battery": 80, "riders": 1}, {"id": "q07", "stars": 4, "mph": 45, "zone": "street", "feet": 250, "cops": 0, "battery": 80, "riders": 1}, {"id": "q08", "stars": 4, "mph": 60, "zone": "highway", "feet": 350, "cops": 0, "battery": 80, "riders": 1}, {"id": "q09", "stars": 1, "mph": 60, "zone": "highway", "feet": 90, "cops": 1, "battery": 80, "riders": 1}, {"id": "q10", "stars": 2, "mph": 55, "zone": "street", "feet": 90, "cops": 1, "battery": 80, "riders": 1}, {"id": "q11", "stars": 2, "mph": 60, "zone": "highway", "feet": 60, "cops": 2, "battery": 80, "riders": 1}, {"id": "q12", "stars": 3, "mph": 60, "zone": "highway", "feet": 60, "cops": 3, "battery": 80, "riders": 1}, {"id": "q13", "stars": 4, "mph": 60, "zone": "highway", "feet": 60, "cops": 6, "battery": 80, "riders": 1}, {"id": "q14", "stars": 3, "mph": 45, "zone": "highway", "feet": 60, "cops": 3, "battery": 80, "riders": 1}, {"id": "q15", "stars": 3, "mph": 35, "zone": "highway", "feet": 60, "cops": 5, "battery": 80, "riders": 1}, {"id": "q16", "stars": 2, "mph": 55, "zone": "street", "feet": 50, "cops": 2, "battery": 80, "riders": 1}, {"id": "q17", "stars": 3, "mph": 55, "zone": "street", "feet": 50, "cops": 3, "battery": 80, "riders": 1}, {"id": "q18", "stars": 3, "mph": 45, "zone": "street", "feet": 50, "cops": 4, "battery": 80, "riders": 1}, {"id": "q19", "stars": 4, "mph": 35, "zone": "street", "feet": 50, "cops": 5, "battery": 80, "riders": 1}, {"id": "q20", "stars": 4, "mph": 25, "zone": "street", "feet": 40, "cops": 6, "battery": 80, "riders": 1}, {"id": "q21", "stars": 3, "mph": 50, "zone": "bike_lane", "feet": 60, "cops": 4, "battery": 80, "riders": 1}, {"id": "q22", "stars": 1, "mph": 55, "zone": "street", "feet": 50, "cops": 4, "battery": 80, "riders": 1}, {"id": "q23", "stars": 3, "mph": 55, "zone": "street", "feet": 15, "cops": 4, "battery": 80, "riders": 1}, {"id": "q24", "stars": 1, "mph": 20, "zone": "alley", "feet": 40, "cops": 1, "battery": 80, "riders": 1}, {"id": "q25", "stars": 2, "mph": 20, "zone": "alley", "feet": 40, "cops": 2, "battery": 80, "riders": 1}, {"id": "q26", "stars": 3, "mph": 35, "zone": "alley", "feet": 40, "cops": 4, "battery": 80, "riders": 1}, {"id": "q27", "stars": 3, "mph": 45, "zone": "alley", "feet": 60, "cops": 3, "battery": 80, "riders": 1}, {"id": "q28", "stars": 2, "mph": 20, "zone": "plaza", "feet": 40, "cops": 2, "battery": 80, "riders": 1}, {"id": "q29", "stars": 3, "mph": 35, "zone": "plaza", "feet": 50, "cops": 3, "battery": 80, "riders": 1}, {"id": "q30", "stars": 2, "mph": 25, "zone": "sidewalk", "feet": 40, "cops": 2, "battery": 80, "riders": 1}, {"id": "q31", "stars": 3, "mph": 40, "zone": "sidewalk", "feet": 50, "cops": 3, "battery": 80, "riders": 1}, {"id": "q32", "stars": 2, "mph": 25, "zone": "bike_lane", "feet": 40, "cops": 3, "battery": 80, "riders": 1}, {"id": "q33", "stars": 2, "mph": 20, "zone": "street", "feet": 30, "cops": 2, "battery": 80, "riders": 1}, {"id": "q34", "stars": 2, "mph": 30, "zone": "street", "feet": 60, "cops": 3, "battery": 80, "riders": 1}, {"id": "q35", "stars": 3, "mph": 10, "zone": "street", "feet": 15, "cops": 3, "battery": 80, "riders": 1}, {"id": "q36", "stars": 3, "mph": 20, "zone": "street", "feet": 60, "cops": 3, "battery": 4, "riders": 1}, {"id": "q37", "stars": 3, "mph": 45, "zone": "highway", "feet": 80, "cops": 4, "battery": 5, "riders": 1}, {"id": "q38", "stars": 3, "mph": 45, "zone": "street", "feet": 60, "cops": 4, "battery": 80, "riders": 3}, {"id": "q39", "stars": 2, "mph": 25, "zone": "alley", "feet": 40, "cops": 3, "battery": 80, "riders": 3}, {"id": "q40", "stars": 4, "mph": 60, "zone": "highway", "feet": 170, "cops": 0, "battery": 8, "riders": 1}].map((q,i,all)=>all[i*17%all.length]);
+const MOVES=[["PURSUE","Chase","Stay right behind the rider"],["FLANK","Cut around","Come in from the side and box them in"],["ROADBLOCK","Block the road","Get ahead and close the next corner"],["FALL_BACK","Back off","Drop back and just watch"]];
+const NAME={...Object.fromEntries(MOVES.map(m=>[m[0],m[1]])),UNSURE:"Not sure"};
+const PLACE={street:"on a street",highway:"on the highway",alley:"in an alley",plaza:"across the plaza",sidewalk:"on the sidewalk",bike_lane:"in the bike lane"};
+const $=i=>document.getElementById(i),KEY="cop-picks-v1";
+let picks={},touched={},at=0,doc=null,busy=false,again=false,ready=false;
+try{picks=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const firstOpen=()=>{const i=Q.findIndex(q=>!picks[q.id]);return i<0?Q.length:i};
+
+const bike=(x,y,body,head,light)=>`<g transform="translate(${x} ${y})"><rect x="-13" y="-2.2" width="26" height="4.4" rx="2.2" fill="#15171f"/><rect x="6" y="-7" width="2.4" height="14" rx="1.2" fill="#15171f"/><ellipse rx="7" ry="5.4" fill="${body}"/><circle r="4.2" cx="1" fill="${head}"/>${light?'<circle cx="-9" cy="-3" r="2.6" fill="#ff4438"/><circle cx="-9" cy="3" r="2.6" fill="#3f7bff"/>':""}</g>`;
+const rects=(list,fill)=>list.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${fill}"/>`).join("");
+const dashes=(y,fill)=>rects([...Array(9)].map((_,i)=>[i*42+6,y,22,3]),fill);
+const roofs=(y,h)=>[["#b96a50",0,82],["#c9b48f",90,70],["#75859f",168,96],["#a9745a",272,88]].map(b=>`<rect x="${b[1]}" y="${y}" width="${b[2]}" height="${h}" fill="${b[0]}"/><rect x="${b[1]+8}" y="${y+7}" width="${b[2]-16}" height="${Math.max(0,h-14)}" fill="#0000001c"/>`).join("");
+const tree=(x,y)=>`<circle cx="${x+3}" cy="${y+4}" r="15" fill="#0002"/><circle cx="${x}" cy="${y}" r="15" fill="#4f9150"/><circle cx="${x-4}" cy="${y-4}" r="8" fill="#6bae63"/>`;
+const GROUND={
+ street:()=>roofs(0,34)+rects([[0,34,360,14],[0,122,360,14]],"#c3c6cd")+rects([[0,48,360,74]],"#4a4e59")+dashes(83.5,"#f4cf4d")+roofs(136,34),
+ highway:()=>rects([[0,0,360,170]],"#7fb069")+rects([[0,18,360,134]],"#41454f")+dashes(50,"#fff")+dashes(118,"#fff")+rects([[0,82,360,2],[0,87,360,2]],"#f4cf4d")+rects([[0,22,360,2],[0,146,360,2]],"#fff"),
+ alley:()=>roofs(0,60)+rects([[0,60,360,50]],"#5b5e68")+rects([[40,62,16,9],[214,99,18,9]],"#3f7d58")+roofs(110,60),
+ plaza:()=>rects([[0,0,360,170]],"#d9c39d")+rects([...Array(8)].map((_,i)=>[i*48,0,1.5,170]),"#c0a87e")+rects([...Array(4)].map((_,i)=>[0,i*48+12,360,1.5]),"#c0a87e")+tree(48,30)+tree(176,26)+tree(318,34)+tree(108,144)+tree(262,146),
+ sidewalk:()=>roofs(0,46)+rects([[0,46,360,62]],"#c9ccd3")+rects([...Array(8)].map((_,i)=>[i*48+20,46,1.5,62]),"#adb1ba")+rects([[0,108,360,4]],"#8f939d")+rects([[0,112,360,58]],"#4a4e59")+dashes(150,"#f4cf4d"),
+ bike_lane:()=>roofs(0,30)+rects([[0,30,360,14]],"#c3c6cd")+rects([[0,44,360,126]],"#4a4e59")+rects([[0,66,360,38]],"#2f9a6d")+rects([[0,64,360,2],[0,104,360,2]],"#fff")+dashes(140,"#f4cf4d"),
+};
+function scene(q){
+ const y=85,gap=26+235*Math.pow(Math.min(q.feet,350)/350,.75),rx=325,cx=rx-gap;
+ let s=GROUND[q.zone]();
+ const spots=[[0,0],[-9,-17],[-9,17],[-30,-8],[-32,10],[-24,-26]];
+ for(const [dx,dy] of spots.slice(0,Math.max(1,q.cops)).reverse())s+=bike(Math.max(16,cx+dx),y+dy*(q.zone=="alley"?.8:1),"#1c49c9","#fff",true);
+ for(let i=q.riders-1;i>0;i--)s+=bike(rx-6*i,y+(i%2?16:-16),"#7a3fc4","#ffd9b8");
+ s+=bike(rx,y,"#ff7a1a","#ffd9b8");
+ const x1=cx+15,x2=rx-15;
+ if(x2-x1>20)s+=`<path d="M${x1} ${y+32}v-6m0 3H${x2}m0-3v6" stroke="#fff" stroke-width="2" fill="none"/>`;
+ const mid=Math.min(300,Math.max(44,(cx+rx)/2));
+ return s+`<rect x="${mid-36}" y="${y+37}" width="72" height="20" rx="10" fill="#0b1440"/><text x="${mid}" y="${y+51.5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">${q.feet} feet</text>`;
+}
+function facts(q){
+ const who=q.riders>1?`${q.riders} riders`:"The rider",near=q.cops?`${q.cops} cop${q.cops>1?"s":""} close by, the nearest ${q.feet} feet back`:`No cops close by, the nearest is ${q.feet} feet back`;
+ return `${"★".repeat(q.stars)}${"☆".repeat(4-q.stars)}  ${who}: ${q.mph} mph ${PLACE[q.zone]}<span>${near}.${q.battery<=12?` Battery almost flat, ${q.battery}%.`:""}</span>`;
+}
+function draw(){
+ const done=Object.keys(picks).length,over=at>=Q.length;
+ $("fill").style.width=100*done/Q.length+"%";
+ $("count").textContent=over?`${done} of ${Q.length}`:`${at+1} of ${Q.length}`;
+ $("ask").hidden=over;$("end").hidden=!over;
+ if(over){
+  const left=Q.length-done;
+  $("doneTitle").textContent=left?`${left} still to pick`:"All 40 picked";
+  $("doneText").textContent=(left?"Tap any chase below to pick it. ":"Go back to the chat and say your picks are done. ")+"Tap a chase to change it.";
+  $("list").innerHTML=Q.map((q,i)=>`<button data-i="${i}"><b>${picks[q.id]?NAME[picks[q.id]]:"Pick this one"}</b>${q.mph} mph ${PLACE[q.zone]}, ${q.cops||"no"} cop${q.cops==1?"":"s"}, ${q.feet} ft</button>`).join("");
+  return;
+ }
+ const q=Q[at];
+ $("scene").innerHTML=scene(q);$("facts").innerHTML=facts(q);
+ $("picks").innerHTML=MOVES.map(m=>`<button data-m="${m[0]}" class="${picks[q.id]==m[0]?"on":""}"><strong>${m[1]}</strong><small>${m[2]}</small></button>`).join("");
+ $("back").disabled=!at;
+}
+function choose(m){
+ if(at>=Q.length)return;
+ const wasFull=Object.keys(picks).length==Q.length;
+ picks[Q[at].id]=m;touched[Q[at].id]=1;
+ at=wasFull?Q.length:at+1;
+ if(at>=Q.length)at=firstOpen();
+ draw();store();
+}
+async function store(){
+ try{localStorage.setItem(KEY,JSON.stringify(picks))}catch{}
+ if(!ready)return;
+ if(busy){again=true;return}
+ busy=true;
+ try{await doc.set({picks:{...picks},count:Object.keys(picks).length});$("save").textContent="Saved";$("copy").hidden=true}
+ catch{$("save").textContent="Not saved online. Use Copy my picks at the end.";$("copy").hidden=false}
+ busy=false;
+ if(again){again=false;store()}
+}
+$("picks").onclick=e=>{const b=e.target.closest("button");if(b)choose(b.dataset.m)};
+$("skip").onclick=()=>choose("UNSURE");
+$("back").onclick=()=>{at=Math.max(0,at-1);draw()};
+$("list").onclick=e=>{const b=e.target.closest("button");if(b){at=+b.dataset.i;draw();scrollTo(0,0)}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(picks));$("save").textContent="Copied. Paste it in the chat."}catch{$("save").textContent=JSON.stringify(picks)}};
+addEventListener("keydown",e=>{if(e.key>="1"&&e.key<="4"&&at<Q.length)choose(MOVES[e.key-1][0])});
+async function connect(){
+ const offline=()=>{if(!ready){$("save").textContent="Picks are kept on this device for now.";$("copy").hidden=false}};
+ const timer=setTimeout(offline,10000);
+ try{
+  const db=await window.claude?.use?.("db");
+  if(!db){clearTimeout(timer);return offline()}
+  doc=db.doc("picks/mine");
+  const snap=await doc.get();
+  if(!snap.exists&&snap.metadata?.fromCache){clearTimeout(timer);return offline()}
+  const saved=snap.exists?snap.data().picks||{}:{},mine=Object.fromEntries(Object.entries(picks).filter(([k])=>touched[k]||!saved[k]));
+  const fresh=!Object.keys(touched).length;
+  picks={...saved,...mine};ready=true;clearTimeout(timer);$("copy").hidden=true;$("save").textContent=Object.keys(picks).length?"Saved":"";
+  if(fresh)at=firstOpen();
+  draw();
+  if(Object.keys(mine).length)store();
+ }catch{clearTimeout(timer);offline()}
+}
+const start=d=>{if(d?.picks){picks={...picks,...d.picks};at=d.at??firstOpen()}else at=firstOpen();draw();connect()};
+window.claude?.hot?.snapshot(()=>({picks,at}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>

@@ -8,7 +8,11 @@
     "hiding": ["I know you're around here!", "Come out, rider!", "You can't hide forever!", "I can hear that motor!"],
     "trapped": ["Dead end! Give it up!", "Nowhere left to go!", "We've got you boxed in!", "That's the end of the alley!"],
     "caught": ["Got you! Ride's over!", "Busted! Hands off the bars!", "You're coming with me!", "Told you we'd catch you!"],
-    "escaped": ["You got lucky this time!", "We'll get you next time!", "I'll remember that bike!", "This isn't over, rider!"]
+    "escaped": ["You got lucky this time!", "We'll get you next time!", "I'll remember that bike!", "This isn't over, rider!"],
+    "no_stamp": ["Where's your stamp, rider?", "That bike isn't legal! Pull over!", "No stamp, no ride!", "Stop! That bike needs a stamp!"],
+    "forged_stamp": ["That stamp is a fake!", "Nice try, that's not a real stamp!", "Who drew that stamp for you?", "Fake stamp! Pull over now!"],
+    "wheelie": ["Both wheels on the ground!", "This isn't a stunt show!", "Put that front wheel down!", "Wheelies? In front of me?"],
+    "most_wanted": ["It's you again! Stop right there!", "That's our most wanted rider!", "We know your face, rider!", "Everyone's looking for you!"]
   },
   "townsperson": {
     "sped_past": ["Whoa, slow down!", "Is that thing even legal?", "Hey, watch the speed!", "Where's the fire?"],
@@ -17,6 +21,10 @@
     "being_chased": ["They're right behind you!", "Go, go, go!", "What did you do this time?", "Run! Here come the cops!"],
     "trick": ["Wow, do that again!", "Nice jump!", "That was amazing!", "Did you see that?"],
     "charging": ["Charging up, huh?", "Nice bike! Is it fast?", "How far does that go?", "Save some power for me!"],
-    "crashed": ["Ouch! Are you okay?", "That looked painful!", "Maybe wear a helmet!", "Oh no, your bike!"]
+    "crashed": ["Ouch! Are you okay?", "That looked painful!", "Maybe wear a helmet!", "Oh no, your bike!"],
+    "wheelie": ["Two wheels, please!", "Show-off! Slow down!", "You're going to fall!", "That's not safe here!"],
+    "wrong_side": ["Wrong side of the road!", "You're going the wrong way!", "Hey, stay on your side!", "Other side, rider!"],
+    "illegal_bike": ["That bike has no stamp!", "Is that thing allowed here?", "Hey, that's not a legal bike!", "Get a stamp for that!"],
+    "most_wanted": ["I've seen you on the news!", "Aren't you that wanted rider?", "That's the one the cops want!", "Keep away from my shop!"]
   }
 }

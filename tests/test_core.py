@@ -1,10 +1,13 @@
 """python tests/test_core.py  (no packages needed)"""
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "router"))
+os.environ.pop("COP_AI_TRAINED", None)
+import core
 from core import Router, Worker, build_payload, clean_state, parse_reply
 
 GOOD = json.dumps({"tactic": "FLANK", "radio": "Cutting ahead."})
@@ -44,6 +47,17 @@ async def main():
     assert (await r.handle(event(50, "squad")))["source"] == "llm" and seen == ["c"]
     out = await r.handle(event(51, "bark", text="cop:crashed"))  # never uses the small model
     assert out["source"] == "lines" and out["reply"] and seen == ["c"]
+
+    core.TRAINED = True  # the trained model picks moves; shouts are written lines, chat is off
+    r = Router([Worker("a", 2, "coordinator")], fast)
+    seen.clear()
+    for i, key in enumerate(core.SHOUTS):
+        out = await r.handle(event(i, "bark", text=key))
+        assert out["source"] == "lines" and out["reply"] in core.SHOUTS[key]
+    assert (await r.handle(event(1, "bark", text="cop:made_up")))["source"] == "skipped"
+    assert (await r.handle(event(1, "chat")))["source"] == "skipped" and not seen
+    assert (await r.handle(event(1)))["source"] == "llm" and seen == ["a"]
+    core.TRAINED = False
 
     async def slow(worker, payload):
         await asyncio.sleep(1)

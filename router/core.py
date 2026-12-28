@@ -1,14 +1,17 @@
 """Routing rules: validation, cooldowns, least-busy slots, fallback. Standard library only."""
 import asyncio
 import json
+import os
 import random
 import re
 import time
 from pathlib import Path
 
 GRAMMAR = (Path(__file__).with_name("cop.gbnf")).read_text(encoding="utf-8")
-# Hand-written street lines per speaker and situation: examples for the model, and the backup.
+# A few hand-written street lines per speaker and situation: the situations that exist, and examples for the model.
 LINES = json.loads(Path(__file__).with_name("lines.json").read_text(encoding="utf-8"))
+# The full list, "cop:crashed" -> lines. Made from training/lines_*.txt by training/texts.py --write.
+SHOUTS = json.loads(Path(__file__).with_name("shouts.json").read_text(encoding="utf-8"))
 TACTICS = {"PURSUE", "FLANK", "ROADBLOCK", "FALL_BACK"}
 ZONES = {"highway", "alley", "bike_lane", "sidewalk", "plaza", "street"}
 NUMBERS = {"heat": (0, 5), "suspectSpeed": (0, 300), "distance": (0, 5000),
@@ -43,6 +46,13 @@ for _state, _tactic, _radio in [
                  {"role": "assistant", "content": json.dumps({"tactic": _tactic, "radio": _radio})}]
 
 
+# The trained model (see training/) needs no examples and only these short prompts.
+# Set COP_AI_TRAINED=1 only when every worker runs that model. It only picks cop moves: street
+# lines then always come from SHOUTS (its own were often nonsense), and "chat" is turned off.
+TRAINED = os.environ.get("COP_AI_TRAINED") == "1"
+SHORT = {"tactic": "Police dispatch: tactic and radio as JSON.", "bark": "Street shout by a {who}."}
+
+
 def clean_state(state):
     """Keep only known fields with sane values, so game data cannot inject prompt text."""
     out = {}
@@ -65,6 +75,9 @@ def bark_lines(text):
 
 def bark_messages(text):
     who, _, what = text.strip().partition(":")
+    if TRAINED:
+        return [{"role": "system", "content": SHORT["bark"].format(who=who)},
+                {"role": "user", "content": what.replace("_", " ")}]
     situation = "Situation: " + what.replace("_", " ")
     messages = [{"role": "system", "content": PROMPTS["bark"].format(who=who)}]
     for line in random.sample(LINES[who][what], len(LINES[who][what])):
@@ -85,12 +98,12 @@ def build_payload(kind, state, text):
         user = ""
     else:
         user = (text or "").strip()[:300]
-        if not user:
+        if not user or TRAINED:
             return None
     payload = {
         "messages": bark_messages(text) if kind == "bark" else [
-                     {"role": "system", "content": PROMPTS[kind]},
-                     *(EXAMPLES if kind in ("tactic", "squad") else []),
+                     {"role": "system", "content": SHORT["tactic"] if TRAINED and kind != "chat" else PROMPTS[kind]},
+                     *(EXAMPLES if kind in ("tactic", "squad") and not TRAINED else []),
                      {"role": "user", "content": user}],
         "max_tokens": KINDS[kind][1],
         "temperature": 0 if kind in ("tactic", "squad") else 0.7,
@@ -174,8 +187,10 @@ class Router:
         if payload is None or self.cooling(event.get("player_id"), kind):
             result["source"] = "skipped"
             return result
-        if kind == "bark":  # ready in case the model is busy, slow or down
-            result.update(source="lines", reply=random.choice(bark_lines(event["text"])))
+        if kind == "bark":  # the answer, or with the untrained model the backup if it is busy, slow or down
+            result.update(source="lines", reply=random.choice(SHOUTS[event["text"].strip()]))
+            if TRAINED:
+                return result
         try:
             worker = await asyncio.wait_for(self.acquire(KINDS[kind][0], kind != "bark"), self.queue_wait)
         except asyncio.TimeoutError:

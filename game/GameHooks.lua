@@ -2,7 +2,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local CopDriver = require(ServerScriptService:WaitForChild("CopDriver"))
+local Settings = require(ReplicatedStorage:WaitForChild("StealthRides"):WaitForChild("PowerModeConfig"))
+local ride = ServerScriptService:WaitForChild("StealthRides")
+local CopDriver = require(ride:WaitForChild("CopDriver"))
+local Sight = require(ride:WaitForChild("Sight"))
+local Wanted = require(ride:WaitForChild("Wanted"))
 local AIClient = require(script.Parent:WaitForChild("AIClient"))
 local Barks = require(script.Parent:WaitForChild("Barks"))
 local Filter = require(script.Parent:WaitForChild("Filter"))
@@ -22,57 +26,55 @@ end
 local Hooks = {}
 
 function Hooks.position(player)
-	local root = CopDriver.rider(player)
+	local root = Sight.rider(player)
 	return root and root.Position
 end
 
 function Hooks.canChase(player)
-	return CopDriver.rider(player) ~= nil
+	return Sight.rider(player) ~= nil and not player:GetAttribute("JailSeconds")
 end
 
 function Hooks.chaseNow(player)
-	return player:GetAttribute("ForceChase") == true
+	return Wanted.stars(player) > 0
 end
 
 function Hooks.isOver(player)
-	return player:GetAttribute("Busted") == true
+	return Wanted.stars(player) == 0
 end
 
+-- What the first cop shouts, by the crime that started it. Lines are in router/lines.json.
+local OPENING = { Wheelie = "wheelie", Speeding = "sped_past", OverCap = "sped_past", MissingStamp = "no_stamp", ForgedStamp = "forged_stamp" }
+
 function Hooks.startChase(player)
-	player:SetAttribute("ForceChase", nil)
-	player:SetAttribute("Busted", nil)
 	player:SetAttribute("Chased", true)
 	CopDriver.start(player)
+	if player:GetAttribute("SearchZone") then
+		return -- nobody has seen the rider yet
+	end
+	local known = player:GetAttribute("ProfileTier") == Settings.MAX_TIER and math.random() < 0.5
+	shout(player, "cop", known and "most_wanted" or OPENING[player:GetAttribute("LastCrime")] or "chase_start")
 end
 
 function Hooks.applyTactic(player, tactic)
-	player:SetAttribute("Tactic", tactic)
 	CopDriver.setTactic(player, tactic)
 end
 
+-- Also runs if the rider respawns while wanted: there is no reason then, and the chase starts again.
 function Hooks.endChase(player)
 	CopDriver.stop(player)
-	local busted = Hooks.isOver(player)
-	player:SetAttribute("Busted", nil)
 	player:SetAttribute("Chased", nil)
-	player:SetAttribute("Tactic", nil)
-	if not player.Parent or not CopDriver.rider(player) then
+	local reason = Wanted.takeReason(player)
+	if not player.Parent or not reason then
 		return
 	end
-	if busted then
-		player:SetAttribute("Heat", 1)
+	if reason == "busted" then
 		message:FireClient(player, "BUSTED!")
 		shout(player, "cop", "caught")
-		task.delay(2, function()
-			if player.Parent then
-				player:LoadCharacter()
-			end
-		end)
-	else
-		player:SetAttribute("Heat", math.min(5, (player:GetAttribute("Heat") or 1) + 1))
-		player.leaderstats.Escapes.Value += 1
+	elseif reason == "escaped" then
 		message:FireClient(player, "YOU GOT AWAY!")
 		shout(player, "cop", "escaped")
+	else
+		message:FireClient(player, "SEARCH OVER")
 	end
 end
 
@@ -80,14 +82,15 @@ function Hooks.cops(player)
 	return CopDriver.near(player)
 end
 
+-- No state means no callout, for example while the cops are only searching.
 function Hooks.state(player)
-	local root = CopDriver.rider(player)
-	if not root then
+	local root = Sight.rider(player)
+	if not root or not CopDriver.tracking(player) then
 		return nil
 	end
 	local distance, nearby = CopDriver.near(player)
 	return {
-		heat = player:GetAttribute("Heat") or 1,
+		heat = Wanted.stars(player),
 		suspectSpeed = math.floor(root.AssemblyLinearVelocity.Magnitude),
 		zone = player:GetAttribute("Zone") or "street",
 		distance = math.floor(distance),

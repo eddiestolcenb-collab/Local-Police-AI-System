@@ -1,73 +1,205 @@
--- StarterPlayerScripts/Hud (LocalScript): speed, battery, heat, chase timer and buttons
+-- StarterPlayerScripts/Hud (LocalScript): speed, stars, jail countdown, bike panel and criminal profile
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
-local CHASE_LENGTH = 30 -- same as ChaseLength in CopAI/Config
+local shared = ReplicatedStorage:WaitForChild("StealthRides")
+local Config = require(shared:WaitForChild("PowerModeConfig"))
+local Rules = require(shared:WaitForChild("ProfileRules"))
+local bikeAction = ReplicatedStorage:WaitForChild("BikeAction")
 local player = Players.LocalPlayer
+local NAVY, RED, WHITE = Color3.fromRGB(15, 23, 42), Color3.fromRGB(170, 25, 35), Color3.new(1, 1, 1)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Hud"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local function box(class, anchor, position, size, textSize)
+local function box(class, parent, anchor, position, size, textSize)
 	local item = Instance.new(class)
 	item.AnchorPoint = anchor
 	item.Position = position
 	item.Size = size
-	item.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
+	item.BackgroundColor3 = NAVY
 	item.BackgroundTransparency = 0.25
-	item.TextColor3 = Color3.new(1, 1, 1)
-	item.Font = Enum.Font.GothamBold
-	item.TextSize = textSize
-	item.Text = ""
+	if class ~= "Frame" then
+		item.TextColor3 = WHITE
+		item.Font = Enum.Font.GothamBold
+		item.TextSize = textSize
+		item.Text = ""
+	end
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 10)
 	corner.Parent = item
-	item.Parent = gui
+	item.Parent = parent
 	return item
 end
 
-local dash = box("TextLabel", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16), UDim2.fromOffset(330, 48), 20)
-local chase = box("TextLabel", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 12), UDim2.fromOffset(330, 40), 20)
-chase.BackgroundColor3 = Color3.fromRGB(170, 25, 35)
-local banner = box("TextLabel", Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.35), UDim2.fromOffset(420, 80), 40)
-banner.Visible = false
+local TOP, MIDDLE = Vector2.new(0.5, 0), Vector2.new(0.5, 0.5)
+local dash = box("TextLabel", gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16), UDim2.fromOffset(440, 44), 18)
+local status = box("TextLabel", gui, TOP, UDim2.new(0.5, 0, 0, 12), UDim2.fromOffset(360, 40), 20)
+local note = box("TextLabel", gui, TOP, UDim2.new(0.5, 0, 0.19, 0), UDim2.fromOffset(360, 30), 16)
+local banner = box("TextLabel", gui, MIDDLE, UDim2.fromScale(0.5, 0.35), UDim2.fromOffset(420, 80), 40)
+status.Visible, note.Visible, banner.Visible = false, false, false
 
-local function button(text, order, remote)
-	local item = box("TextButton", Vector2.new(0, 0.5), UDim2.new(0, 12, 0.5, order * 54), UDim2.fromOffset(130, 46), 16)
-	item.Text = text
+local function flash(label, seconds)
+	local shown = 0
+	return function(text)
+		shown += 1
+		local mine = shown
+		label.Text = text
+		label.Visible = true
+		task.delay(seconds, function()
+			if shown == mine then
+				label.Visible = false
+			end
+		end)
+	end
+end
+ReplicatedStorage:WaitForChild("GameMessage").OnClientEvent:Connect(flash(banner, 2.5))
+ReplicatedStorage:WaitForChild("CrimeNote").OnClientEvent:Connect(flash(note, 3))
+
+-- Speech over a townsperson. The server has already filtered it.
+ReplicatedStorage:WaitForChild("TownTalk").OnClientEvent:Connect(function(body, text)
+	if not body then
+		return
+	end
+	local old = body:FindFirstChild("Speech")
+	if old then
+		old:Destroy()
+	end
+	local bubble = Instance.new("BillboardGui")
+	bubble.Name = "Speech"
+	bubble.Size = UDim2.fromOffset(220, 40)
+	bubble.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+	bubble.AlwaysOnTop = true
+	local label = box("TextLabel", bubble, MIDDLE, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(1, 1), 16)
+	label.TextWrapped = true
+	label.Text = text
+	bubble.Parent = body
+	task.delay(3.5, bubble.Destroy, bubble)
+end)
+
+-- Panels
+local function panel(title, height)
+	local frame = box("Frame", gui, MIDDLE, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(380, height))
+	frame.BackgroundTransparency = 0.05
+	frame.Visible = false
+	local heading = box("TextLabel", frame, TOP, UDim2.new(0.5, 0, 0, 4), UDim2.new(1, -20, 0, 32), 18)
+	heading.BackgroundTransparency = 1
+	heading.Text = title
+	return frame
+end
+
+local profile = panel("CRIMINAL PROFILE", 300)
+local photo = Instance.new("ImageLabel")
+photo.Position, photo.Size = UDim2.fromOffset(16, 44), UDim2.fromOffset(110, 110)
+photo.BackgroundColor3 = Color3.fromRGB(200, 205, 214)
+photo.Parent = profile
+task.spawn(function()
+	local ok, image = pcall(Players.GetUserThumbnailAsync, Players, player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+	if ok then
+		photo.Image = image
+	end
+end)
+local function lines(x, y, width, height, size)
+	local label = box("TextLabel", profile, Vector2.zero, UDim2.fromOffset(x, y), UDim2.fromOffset(width, height), size)
+	label.BackgroundTransparency = 1
+	label.TextXAlignment, label.TextYAlignment = Enum.TextXAlignment.Left, Enum.TextYAlignment.Top
+	return label
+end
+local summary = lines(140, 46, 230, 110, 18)
+local counters = lines(16, 166, 350, 126, 16)
+
+local bikePanel = panel("BIKE & WORKSHOP", 252)
+local function row(order, action)
+	local item = box("TextButton", bikePanel, TOP, UDim2.new(0.5, 0, 0, 40 + order * 52), UDim2.new(1, -24, 0, 46), 16)
+	item.BackgroundColor3 = Color3.fromRGB(51, 65, 85)
 	item.Activated:Connect(function()
-		remote:FireServer()
+		bikeAction:FireServer(action)
 	end)
+	return item
 end
-button("Reset bike", 0, ReplicatedStorage:WaitForChild("ResetBike"))
+local stampRow, ecuRow, modeRow, scrubRow = row(0, "stamp"), row(1, "ecu"), row(2, "mode"), row(3, "scrub")
+
+local function toggle(frame, other)
+	return function()
+		frame.Visible = not frame.Visible
+		other.Visible = false
+	end
+end
+local toggleProfile, toggleBike = toggle(profile, bikePanel), toggle(bikePanel, profile)
+
+local function button(text, order, activated)
+	local item = box("TextButton", gui, Vector2.new(0, 0.5), UDim2.new(0, 12, 0.5, (order - 2) * 50), UDim2.fromOffset(130, 44), 16)
+	item.Text = text
+	item.Activated:Connect(activated)
+end
+button("Reset bike", 0, function()
+	ReplicatedStorage.ResetBike:FireServer()
+end)
+button("Profile (P)", 1, toggleProfile)
+button("Bike (B)", 2, toggleBike)
 if RunService:IsStudio() then
-	button("Test chase", 1, ReplicatedStorage:WaitForChild("TestChase"))
+	for i, test in { { "Test chase", "testChase" }, { "Test: next tier", "testTier" }, { "Test: +$50,000", "testCash" } } do
+		button(test[1], i + 2, function()
+			bikeAction:FireServer(test[2])
+		end)
+	end
+end
+UserInputService.InputBegan:Connect(function(input, used)
+	if used then
+		return
+	elseif input.KeyCode == Enum.KeyCode.P then
+		toggleProfile()
+	elseif input.KeyCode == Enum.KeyCode.B then
+		toggleBike()
+	end
+end)
+
+local function number(name)
+	return player:GetAttribute(name) or 0
 end
 
-ReplicatedStorage:WaitForChild("GameMessage").OnClientEvent:Connect(function(text)
-	banner.Text = text
-	banner.Visible = true
-	task.wait(2.5)
-	banner.Visible = false
-end)
+local STAMPS = { real = "Real", forged = "Forged", none = "None" }
 
-local endsAt = 0
-player:GetAttributeChangedSignal("Chased"):Connect(function()
-	endsAt = os.clock() + CHASE_LENGTH
-end)
+local function drawPanels()
+	local points = number("CriminalPoints")
+	summary.Text = string.format("%s\n%s\nTier %d\n%d of %d points\nStreet cred %d", player.DisplayName,
+		player:GetAttribute("ProfileLabel") or "", number("ProfileTier"), points, Config.MAX_POINTS, number("StreetCred"))
+	counters.Text = string.format("Wheelies in sight: %d\nReckless speed: %d\nStamp violations: %d\nForgery caught: %d\nEscapes: %d\nBusts: %d",
+		number("WheeliesInSight"), number("RecklessSpeedEvents"), number("StampViolations"), number("ForgeryCaught"),
+		number("PursuitsEscaped"), number("Busts"))
+	local mode = Config.MODES[number("BikeMode")] or Config.MODES[0]
+	stampRow.Text = "Compliance stamp: " .. (STAMPS[player:GetAttribute("BikeStamp")] or "None")
+	ecuRow.Text = "Limiter (ECU): " .. (player:GetAttribute("BikeECU") and "Fitted" or "Not fitted")
+	modeRow.Text = string.format("Power mode: %s, %d mph", mode.name, mode.mph)
+	local after, price = Rules.scrub(points)
+	scrubRow.Text = after and string.format("Pay $%d: record drops to %d points", price, after) or "Police record: clean"
+end
 
 RunService.Heartbeat:Connect(function()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local velocity = root and root.AssemblyLinearVelocity.Magnitude or 0
+	local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 	local battery = player:GetAttribute("Battery") or 100
-	dash.Text = string.format("%d mph   Battery %d%%%s   Heat %d", velocity * 0.6, battery,
-		player:GetAttribute("Charging") and " +" or "", player:GetAttribute("Heat") or 1)
-	dash.TextColor3 = battery < 20 and Color3.fromRGB(255, 120, 120) or Color3.new(1, 1, 1)
-	chase.Visible = player:GetAttribute("Chased") == true
-	if chase.Visible then
-		chase.Text = string.format("Cops on you! Get away: %d", math.max(0, math.ceil(endsAt - os.clock())))
+	dash.Text = string.format("%d mph   Battery %d%%%s   $%d   %s", Rules.mph(Vector3.new(velocity.X, 0, velocity.Z).Magnitude),
+		battery, player:GetAttribute("Charging") and " +" or "", number("Cash"), player:GetAttribute("ProfileLabel") or "")
+	dash.TextColor3 = battery < 20 and Color3.fromRGB(255, 120, 120) or WHITE
+
+	local stars, jail = number("WantedStars"), player:GetAttribute("JailSeconds")
+	status.Visible = stars > 0 or jail ~= nil
+	if jail then
+		status.BackgroundColor3 = NAVY
+		status.Text = string.format("In jail: %d s  (chores cut time)", math.ceil(jail))
+	elseif stars > 0 then
+		local escape = player:GetAttribute("EscapeIn")
+		status.BackgroundColor3 = RED
+		status.Text = string.rep("★", stars) .. string.rep("☆", Config.MAX_STARS - stars) .. "  "
+			.. (player:GetAttribute("SearchZone") and "Cops searching, get away!"
+				or escape and "Stay hidden: " .. escape or "Cops on you!")
+	end
+	if profile.Visible or bikePanel.Visible then
+		drawPanels()
 	end
 end)

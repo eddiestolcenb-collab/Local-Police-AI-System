@@ -1,0 +1,205 @@
+[PURSUE]
+Staying right behind them.
+Right on their tail.
+I'm with them, keep going.
+Still following, no change.
+Close behind, holding steady.
+I've got the bike in sight.
+Keep on them, nice and tight.
+Sticking to that rider.
+They turn, I turn.
+Not letting this one go.
+Suspect ahead, staying close.
+Keep the pressure on.
+Eyes on the rider, moving up.
+Catching up now.
+We're gaining on them.
+Full speed, stay with them.
+Right behind that back wheel.
+Follow my lights.
+Keep pushing, they'll tire out.
+Rider's still running, so are we.
+On the move, right behind.
+Closing the gap.
+Hold that line and follow.
+I can almost touch that bike.
+Stay with me, team.
+Don't lose them now.
+Matching their speed.
+Lights on, still chasing.
+Moving with the suspect.
+One bike, dead ahead.
+Straight after them.
+Keep it steady, we've got them.
+Push up, push up.
+Tight on the rider.
+I'm on it, following now.
+Nose to tail with the bike.
+[PURSUE:highway]
+Heading down the highway, right behind.
+Highway chase, staying close.
+Fast road, keep up.
+[PURSUE:alley]
+Following into the alley.
+Tight alley, I'm behind them.
+In the alley, still on them.
+[PURSUE:plaza]
+Through the plaza, watch for people.
+Crossing the plaza behind them.
+[PURSUE:sidewalk]
+They're on the sidewalk, careful.
+Up on the sidewalk, following.
+Sidewalk rider, stay close.
+[PURSUE:bike_lane]
+In the bike lane, right behind.
+Down the bike lane, still on them.
+[PURSUE:dry]
+Their battery's low, stay on them.
+Bike's running out, keep pushing.
+Nearly flat, just follow.
+[FLANK]
+Cutting around the side.
+I'll take the next turn.
+Boxing them in.
+Going left, you go right.
+Take the side street.
+Swinging wide to cut them off.
+Get beside them.
+I'm coming up on the left.
+You take the right side.
+Split up, squeeze them.
+Go around, meet me there.
+Side street, I'll head them off.
+Close in from both sides.
+Pinch them at the corner.
+Cut the corner, get ahead.
+Two behind, one on the side.
+Circle round, quick.
+Work around them.
+I'll come in from the side.
+Get alongside that bike.
+Spread out and close in.
+Cover the other side.
+Parallel street, moving up.
+Push them toward me.
+Both sides, now.
+Left side's mine.
+Wide on the right.
+Slide around and squeeze.
+Angle in, cut them off.
+Come at them from two sides.
+Next left, then close in.
+We'll trap them in the middle.
+[FLANK:alley]
+Take the other end.
+Other end of the alley, go.
+Cover both ends of the alley.
+Meet them at the far end.
+Plug the back of the alley.
+[FLANK:plaza]
+Go around the plaza.
+Circle the plaza, both ways.
+Close the plaza from two sides.
+[FLANK:sidewalk]
+Get between them and the shops.
+Push them off the sidewalk.
+[FLANK:highway]
+Come up on both sides.
+Take the outside lane.
+[FLANK:bike_lane]
+Squeeze them out of the lane.
+Come up beside the bike lane.
+[ROADBLOCK]
+Set up a block ahead!
+Close off that road.
+Barrier going up now.
+Block the next corner.
+Shut that street down.
+Get ahead and block it.
+Two units, block the road.
+Park it across the street.
+Block them at the lights.
+Cut the road off.
+Nobody gets past this corner.
+Seal that junction.
+Blocking the road up front.
+Cars across both lanes.
+Next junction, lock it down.
+Get in front of them.
+Stop them at the next street.
+Wall of cars ahead.
+Road's closed, rider.
+Put a car across that gap.
+Set the trap up ahead.
+Hold the corner, they're coming.
+Block it, block it now!
+All units ahead, close the road.
+Fill that junction.
+We're in place, bring them here.
+Line up across the road.
+Corner's blocked, send them over.
+Get that block in place.
+They're too fast, block them.
+Jump ahead and close it.
+Shut the door on them.
+[ROADBLOCK:highway]
+Block the next exit.
+Close the highway ahead.
+Shut every exit.
+Two cars across the highway.
+Highway block, go now.
+[ROADBLOCK:street]
+Block the street at the corner.
+Close both ends of the street.
+[ROADBLOCK:bike_lane]
+Block the lane and the road.
+[ROADBLOCK:alley]
+Block the way out.
+Park across the alley exit.
+[ROADBLOCK:plaza]
+Block every way out of here.
+[ROADBLOCK:sidewalk]
+Block the corner, sidewalk too.
+[FALL_BACK]
+Ease off, keep eyes on them.
+Too far, regrouping.
+Back off for now.
+Lost visual, easing off.
+Let them think they won.
+Drop back, watch from here.
+Slow down, let them go ahead.
+Hang back and follow quietly.
+Give them some room.
+Not worth it, ease off.
+We'll pick them up later.
+Hold back, wait for backup.
+Too fast for us, back off.
+Regroup at the corner.
+Take it easy, stay back.
+Pull back, keep watching.
+Keep your distance.
+Let it cool down.
+Stay back, keep them in sight.
+They're way ahead, slow down.
+Calm it down, everyone.
+Backing off, still watching.
+No rush, wait for a mistake.
+Hold here for backup.
+Let the others catch up.
+Easing off the chase.
+Wait for a better chance.
+Watch and wait.
+Slowing down, eyes open.
+Too risky, drop back.
+Leave some space.
+Regroup, then go again.
+[FALL_BACK:highway]
+Too fast out here, back off.
+Let them run, watch the exits.
+[FALL_BACK:sidewalk]
+Too many people, back off.
+Back off, people walking there.
+[FALL_BACK:plaza]
+Too crowded, ease off.
+[FALL_BACK:alley]
+Too tight in there, hang back.

@@ -30,15 +30,18 @@ if not (k32.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(
         and k32.AssignProcessToJobObject(job, k32.GetCurrentProcess())):
     sys.exit(f"job setup failed: {ctypes.get_last_error()}")
 
+TRAINED = True  # False goes back to the 1.7B model; the laptops then need their old model file back too
+MODEL = "cop-0.6b.gguf" if TRAINED else "Qwen3-1.7B-Q4_K_M.gguf"
 keys = json.loads((HERE / "keys.json").read_text())
 python = str(Path(sys.executable).with_name("python.exe"))
 COMMANDS = {
-    "model": ([str(HERE / "llama/llama-server.exe"), "-m", str(HERE / "Qwen3-1.7B-Q4_K_M.gguf"),
+    "model": ([str(HERE / "llama/llama-server.exe"), "-m", str(HERE / MODEL),
                "--host", "127.0.0.1", "--port", "8081", "--jinja", "-ngl", "99", "-fa", "on",
                "-ctk", "q8_0", "-ctv", "q8_0", "--kv-unified", "-np", "4", "-c", "4096",
                "--cache-prompt"], {"LLAMA_API_KEY": keys["WORKER_KEY"]}),
     "router": ([python, "-m", "uvicorn", "router:app", "--host", "127.0.0.1", "--port", "8000",
-                "--no-access-log"], {"GAME_KEY": keys["GAME_KEY"], "WORKER_KEY": keys["WORKER_KEY"]}),
+                "--no-access-log"], {"GAME_KEY": keys["GAME_KEY"], "WORKER_KEY": keys["WORKER_KEY"],
+                                  "COP_AI_TRAINED": "1" if TRAINED else "0"}),
 }
 running = {}
 while True:

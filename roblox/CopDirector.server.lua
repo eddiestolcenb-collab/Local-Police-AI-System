@@ -16,15 +16,25 @@ radio.Parent = ReplicatedStorage
 local chases = {}    -- [player] = chase table; absent means idle
 local nextChase = {} -- [player] = time the next chase is due
 
+-- The backup when the AI is slow or off, from the owner's 40 picks. Same rules as decide in training/chases.py.
+-- suspectSpeed is in studs a second: 44 is 28 mph, 47 is 30 and 78 is 50.
 local function ruleTactic(s)
-	if s.distance > 250 then
-		return "FALL_BACK"
-	elseif s.copsNearby >= 3 and s.suspectSpeed > 80 then
-		return "ROADBLOCK"
-	elseif s.copsNearby >= 2 and (s.zone == "alley" or s.zone == "plaza") then
-		return "FLANK"
+	local cops, stars, speed = s.copsNearby, s.heat, s.suspectSpeed
+	if (s.riders or 1) > 1 then
+		return "PURSUE"
+	elseif cops == 0 then -- far behind: only a one-star rider is let go
+		return stars == 1 and s.distance > 150 and "FALL_BACK" or "PURSUE"
+	elseif s.zone == "plaza" then -- people about: box in a slow rider, leave a fast one
+		return speed > 44 and "FALL_BACK" or cops >= 2 and "FLANK" or "PURSUE"
+	elseif s.zone ~= "street" and s.zone ~= "highway" then
+		return "PURSUE"
+	elseif cops >= 3 then
+		if stars <= 2 then
+			return "ROADBLOCK"
+		end
+		return s.distance < 20 and speed > 47 and "PURSUE" or "FLANK"
 	end
-	return "PURSUE"
+	return stars <= 2 and speed > 78 and "FALL_BACK" or "PURSUE"
 end
 
 local function setTactic(player, chase, tactic)
@@ -44,7 +54,7 @@ local function say(player, chase, text)
 end
 
 local function startChase(player)
-	local chase = { ends = os.clock() + Config.ChaseLength, nextCheck = 0, tactic = nil }
+	local chase = { ends = os.clock() + (Config.ChaseLength or math.huge), nextCheck = os.clock() + (Config.FirstTactic or 0), tactic = nil }
 	chases[player] = chase
 	Hooks.startChase(player)
 	setTactic(player, chase, "PURSUE") -- cops move at once, the AI adjusts later
@@ -79,8 +89,13 @@ local function squads(riders)
 end
 
 local function askTactic(group)
-	local leader = group[1]
-	local state = Hooks.state(leader)
+	local leader, state
+	for _, player in group do
+		leader, state = player, Hooks.state(player)
+		if state then
+			break
+		end
+	end
 	if not state then
 		return
 	end
@@ -97,6 +112,7 @@ local function askTactic(group)
 				continue -- that chase ended while we were waiting
 			end
 			local own = Hooks.state(player) or state
+			own.riders = state.riders
 			local tactic = reply and reply.tactic or ruleTactic(own)
 			setTactic(player, chase, tactic)
 			say(player, chase, reply and reply.radio or Barks(tactic))
@@ -105,8 +121,8 @@ local function askTactic(group)
 end
 
 local function addPlayer(player)
-	-- random offset spreads first chases across the whole window
-	nextChase[player] = os.clock() + math.random() * Config.ChaseEvery
+	-- random offset spreads first chases across the whole window; without ChaseEvery only Hooks.chaseNow starts one
+	nextChase[player] = os.clock() + math.random() * (Config.ChaseEvery or math.huge)
 end
 
 Players.PlayerAdded:Connect(addPlayer)
@@ -126,11 +142,11 @@ while true do
 		local chase = chases[player]
 		if not chase then
 			if (now >= when or Hooks.chaseNow(player)) and Hooks.canChase(player) then
-				nextChase[player] = now + Config.ChaseEvery
+				nextChase[player] = now + (Config.ChaseEvery or math.huge)
 				startChase(player)
 			end
 		elseif now >= chase.ends or Hooks.isOver(player) or not Hooks.canChase(player)
-			or Hooks.cops(player) > Config.LoseDistance then
+			or Hooks.cops(player) > (Config.LoseDistance or math.huge) then
 			endChase(player)
 		else
 			table.insert(active, player)

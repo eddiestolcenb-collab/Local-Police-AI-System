@@ -1,0 +1,95 @@
+{
+ "base": "Qwen/Qwen3-0.6B",
+ "examples": 4612,
+ "checks": [
+  {
+   "step": 289,
+   "moves_right": 0.8966666666666666,
+   "by_move": {
+    "PURSUE": [
+     202,
+     226
+    ],
+    "FALL_BACK": [
+     21,
+     27
+    ],
+    "FLANK": [
+     25,
+     26
+    ],
+    "ROADBLOCK": [
+     21,
+     21
+    ]
+   }
+  },
+  {
+   "step": 578,
+   "moves_right": 0.9466666666666667,
+   "by_move": {
+    "PURSUE": [
+     217,
+     226
+    ],
+    "FALL_BACK": [
+     20,
+     27
+    ],
+    "FLANK": [
+     26,
+     26
+    ],
+    "ROADBLOCK": [
+     21,
+     21
+    ]
+   }
+  },
+  {
+   "step": 867,
+   "moves_right": 0.9333333333333333,
+   "by_move": {
+    "PURSUE": [
+     209,
+     226
+    ],
+    "FALL_BACK": [
+     24,
+     27
+    ],
+    "FLANK": [
+     26,
+     26
+    ],
+    "ROADBLOCK": [
+     21,
+     21
+    ]
+   }
+  },
+  {
+   "step": 1156,
+   "moves_right": 0.9366666666666666,
+   "by_move": {
+    "PURSUE": [
+     209,
+     226
+    ],
+    "FALL_BACK": [
+     25,
+     27
+    ],
+    "FLANK": [
+     26,
+     26
+    ],
+    "ROADBLOCK": [
+     21,
+     21
+    ]
+   }
+  }
+ ],
+ "seconds": 472
+}
