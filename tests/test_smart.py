@@ -73,6 +73,7 @@ eq(D.favourite(h), D.ALLEY, "loves alleys"); eq(D.pack(D.unpack(D.pack(h))), D.p
 local spots = { { x = 100, z = -20, kind = 1 }, { x = -100, z = -20, kind = 1 } }
 eq(D.choose(spots, seen, 6, h, 0, 0), 1, "right alley"); eq(D.choose(spots, seen, 6, h, 0, 0, function(i) return i ~= 1 end), 2, "taken")
 eq(D.choose(spots, seen, 6, h, 0, 0, nil, function(i) return i == 1 and 0.001 or 1 end), 2, "just checked"); eq(D.choose({}, seen, 6, h, 0, 0), nil, "nowhere")
+eq(D.choose({ spots[1], { x = 100, z = 60, kind = 0 } }, seen, 6, h, 100, 60, nil, nil, { {}, { 1 } }), 2, "a place with a view of it")
 """, "smart rules")
 
 if shutil.which("node"):

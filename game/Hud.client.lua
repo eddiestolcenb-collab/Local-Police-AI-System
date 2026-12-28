@@ -204,7 +204,8 @@ RunService.Heartbeat:Connect(function()
 		status.Text = string.rep("★", stars) .. string.rep("☆", Config.MAX_STARS - stars) .. "  "
 			.. (player:GetAttribute("PulledOver") and "Pulled over"
 				or player:GetAttribute("SearchZone") and "Cops searching, get away!"
-				or escape and "Stay hidden: " .. escape or "Cops on you!")
+				or escape and "Stay hidden: " .. escape
+				or number("BoxedIn") >= 10 and "Boxed in " .. number("BoxedIn") .. "%, shake them off!" or "Cops on you!")
 	end
 	local heat = player:GetAttribute("HotLeft")
 	local known = ClueRules.describe({ color = player:GetAttribute("KnownColor"), outfit = player:GetAttribute("KnownOutfit"),

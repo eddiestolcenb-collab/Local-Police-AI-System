@@ -19,7 +19,7 @@ function town(r, fixed) {
 // How one person likes to get away.
 function person(r) {
   const like = () => Math.pow(r(), 2.5) + 0.03;
-  return { turn: [0.3 + r(), like(), like(), 0.02], types: [like(), like() * 1.5, like(), like()], run: 60 + r() * 380, park: 0.3 + r() * 0.7, away: r() * 2,
+  return { turn: [0.3 + r(), like(), like(), 0.02], types: [like(), like() * 1.5, like(), like()], run: r() < 0.5 ? r() * 120 : 60 + r() * 380, park: 0.3 + r() * 0.7, away: r() * 2,
     favourite: r() < 0.5, spots: new Map() };
 }
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // north, east, south, west
@@ -27,6 +27,7 @@ const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // north, east, south, west
 // Rides from the last place they were seen. Returns position(t) as a list, one entry each half second.
 function escape(r, map, who, from, dir, speed, cop, seconds) {
   const { xs, zs, spots } = map; let [x, z] = from, d = dir, gone = 0, goal = null, wait = 0; const path = [];
+  speed *= 0.6 + r() * 0.3; // corners cost speed
   const limit = who.run * (0.6 + r() * 0.8), dt = 0.5; let queue = [];
   const nearest = (a, v) => a.reduce((b, c, i) => Math.abs(c - v) < Math.abs(a[b] - v) ? i : b, 0);
   const next = () => { // next junction ahead, or turn

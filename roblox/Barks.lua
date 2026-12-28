@@ -20,6 +20,7 @@ local lines = {
 	search_alley = { "Check the alleys!", "Sweep that alley." },
 	search_garage = { "Check the garage and the workshop!", "Somebody look in the garage." },
 	search_plaza = { "Look around the plaza.", "Check behind the plaza trees." },
+	search_fuel = { "Helicopter is low on fuel, heading back.", "Air support is leaving. It's on you!" },
 	habit_alley = { "This one loves alleys. Look there first!", "Same as last time, check the alleys!" },
 	habit_garage = { "This one always hides in the garage!", "Try the garage, like last time." },
 	habit_plaza = { "This one likes the plaza. Go!", "Back to the plaza, like last time." },

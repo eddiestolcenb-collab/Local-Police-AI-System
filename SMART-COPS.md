@@ -3,6 +3,13 @@
 Asked for by the owner on 28 December 2026: cops like the newest open-world games, plus what only AI can do.
 Works on any map through `Workspace.Markers`. All numbers are in `game/SmartConfig.lua`.
 
+## 0. Chases that end
+- Cops who stay right beside you box you in: a meter fills, your bike slows a little, and at 100% you are stopped. Shake them off and it drains.
+- Cop speed partly follows your bike's speed, so every bike has a chance and a faster one helps.
+- After 20 seconds cops either tire or push harder. At 1 star they usually tire, at 4 they usually push.
+- Helicopters see over buildings but run out of fuel after 30 seconds.
+- Numbers are in `game/PoliceConfig.lua`, results in `training/benchmark/`.
+
 ## 1. Clues and disguises (game rules, no AI)
 - Police only know what someone saw: bike colour, outfit and which way the rider went. Witnesses who call 911 give colour and direction.
 - Once out of sight, cops must recognise the rider. Each changed clue cuts how far away they can do that, and speeds up the escape.
@@ -11,7 +18,7 @@ Works on any map through `Workspace.Markers`. All numbers are in `game/SmartConf
 
 ## 2. Smart dispatcher (a small AI, trained on simulated chases)
 - When cops lose the rider, a small neural network scores every junction and hiding place by how likely the rider is there.
-- Each unit gets a different place. Places already checked count for less.
+- Each unit gets a different place, picked for what it can see from there. Places already checked count for less.
 - It learns each rider's habits: which kind of place they hide in, which way they turn and where they hid before.
 - In a chase it also picks the junction for roadblocks and cut-offs. The cop AI still picks the overall move, as the owner's picks taught it.
 - It runs inside Roblox: no router, key or graphics card. `training/dispatcher/` has the training.

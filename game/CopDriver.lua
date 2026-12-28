@@ -5,6 +5,8 @@ local RunService = game:GetService("RunService")
 local Police = require(ReplicatedStorage:WaitForChild("StealthRides"):WaitForChild("PoliceConfig"))
 local BikeFactory = require(script.Parent:WaitForChild("BikeFactory"))
 local Smart = require(ReplicatedStorage.StealthRides:WaitForChild("SmartConfig"))
+local Ride = require(ReplicatedStorage.StealthRides:WaitForChild("PowerModeConfig"))
+local Rules = require(ReplicatedStorage.StealthRides:WaitForChild("ProfileRules"))
 local Dispatcher = require(script.Parent:WaitForChild("Dispatcher"))
 local Markers = require(script.Parent:WaitForChild("Markers"))
 local Sight = require(script.Parent:WaitForChild("Sight"))
@@ -46,6 +48,25 @@ local function places()
 	end
 	return spots
 end
+
+-- Which places a cop can see from each place. Worked out once, a few at a time.
+local views = {}
+task.spawn(function()
+	task.wait(1) -- the map has to be there
+	local list = places()
+	for i, from in list do
+		views[i] = {}
+		for k, to in list do
+			if i ~= k and (from.position - to.position).Magnitude < Police.SIGHT
+				and Sight.sees(from.position + Vector3.new(0, 5, 0), to.position + Vector3.new(0, 4, 0)) then
+				table.insert(views[i], k)
+			end
+		end
+		if i % 5 == 0 then
+			task.wait()
+		end
+	end
+end)
 
 -- What the dispatcher has learned about each rider. Kept in the Habits attribute, which is saved with their record.
 local habits = {}
@@ -150,14 +171,15 @@ function CopDriver.start(player)
 	local zone = player:GetAttribute("SearchZone")
 	squads[player] = { units = {}, bikes = 0, sent = { car = 0, motorcycle = 0, helicopter = 0 }, tactic = "PURSUE",
 		bust = 0, nearest = Police.SPAWN_DISTANCE, close = 0, target = zone or root.Position,
-		seenAt = zone and -math.huge or os.clock(), firstSeen = nil, checked = {} }
+		seenAt = zone and -math.huge or os.clock(), firstSeen = nil, checked = {}, box = 0, pace = 1, match = 60, began = os.clock(), luck = math.random() }
 end
 
 -- Everyone stops where they are, for a traffic stop.
 function CopDriver.hold(player, held)
 	local squad = squads[player]
 	if squad then
-		squad.held, squad.bust = held, 0
+		squad.held, squad.bust, squad.box = held, 0, 0
+		squad.waitUntil = not held and os.clock() + Police.RIDE_OFF or nil
 	end
 end
 
@@ -191,6 +213,7 @@ function CopDriver.stop(player)
 	local squad = squads[player]
 	if squad then
 		squads[player] = nil
+		player:SetAttribute("BoxedIn", 0)
 		for _, unit in squad.units do
 			unit.model:Destroy()
 		end
@@ -205,7 +228,7 @@ function CopDriver.sighted(player, position, velocity)
 		local moving, old, cop, nearest = flat(velocity), squad.seen, nil, math.huge
 		for _, unit in squad.units do
 			local gap = (unit.chassis.Position - position).Magnitude
-			if gap < nearest then
+			if gap < nearest and unit.chassis.Parent then
 				cop, nearest = unit.chassis.Position, gap
 			end
 		end
@@ -266,6 +289,9 @@ local function wander(player, squad, unit, position)
 	for i, spot in list do
 		if math.abs(spot.x - position.X) < 25 and math.abs(spot.z - position.Z) < 25 then
 			squad.checked[i] = now
+			for _, k in views[i] or {} do
+				squad.checked[k] = now
+			end
 		end
 	end
 	-- the first cop looks where you were last seen, the next ones follow the dispatcher, the rest look around
@@ -284,7 +310,7 @@ local function wander(player, squad, unit, position)
 				return not taken[i]
 			end, function(i)
 				return now - (squad.checked[i] or -math.huge) < Smart.CHECKED_SECONDS and Smart.CHECKED or 1
-			end)
+			end, views)
 			if unit.spot and unit.spot ~= old and CopDriver.onSearch then
 				local kind = list[unit.spot].kind
 				task.spawn(CopDriver.onSearch, player, Dispatcher.NAMES[kind], Dispatcher.favourite(known) == kind)
@@ -309,7 +335,7 @@ end
 
 -- Where this unit wants to be, and how fast.
 local function plan(player, squad, unit, position, target, velocity, tracking)
-	local top = unit.spec.top
+	local top = unit.spec.top * squad.pace * (1 - Police.MATCH) + squad.match * Police.MATCH
 	if not tracking then
 		local goal = wander(player, squad, unit, position)
 		return goal, (goal - position).Magnitude < 12 and 0 or top * 0.7
@@ -344,7 +370,12 @@ local function plan(player, squad, unit, position, target, velocity, tracking)
 		end
 	end
 	-- PURSUE, and the last stretch of every other tactic
-	return target + velocity * 0.25, gap < unit.spec.reach + 3 and math.max(velocity.Magnitude, 12) or top
+	if gap < 30 then -- close: pull up beside the bike and stay there
+		local ahead = velocity.Magnitude > 5 and velocity.Unit or Vector3.new(0, 0, -1)
+		local beside = target + Vector3.new(-ahead.Z, 0, ahead.X) * 5 * unit.side + velocity * 0.3
+		return beside, gap < Police.BOX_REACH - 3 and math.min(math.max(velocity.Magnitude, 12), top) or top
+	end
+	return target - velocity * Police.REACTION, top
 end
 
 local function fly(squad, unit, target, dt)
@@ -373,11 +404,12 @@ local function drive(player, squad, unit, root, ground, tracking, dt)
 	end
 
 	local toward = flat(unit.waypoint - position)
-	local want = squad.held and 0 or unit.want or 0
+	local want = (squad.held or squad.waitUntil and os.clock() < squad.waitUntil) and 0 or unit.want or 0
 	if toward.Magnitude > 2 then
 		local turn = math.atan2(-toward.X, -toward.Z) - unit.yaw
 		turn = (turn + math.pi) % (2 * math.pi) - math.pi
-		unit.yaw += math.clamp(turn, -spec.turn * dt, spec.turn * dt)
+		local rate = spec.turn * (1 - 0.55 * math.clamp(unit.speed / 94, 0, 1)) -- fast means wide corners, like the player's bike
+		unit.yaw += math.clamp(turn, -rate * dt, rate * dt)
 		want *= math.clamp(math.cos(turn), 0.25, 1) -- slow down for corners
 	end
 	local change = spec.acceleration * dt * (want < unit.speed and 2 or 1)
@@ -431,17 +463,33 @@ RunService.Heartbeat:Connect(function(dt)
 		reinforce(player, squad)
 		local tracking = CopDriver.tracking(player)
 		local ground = root.Position - Vector3.new(0, 3, 0)
-		local nearest, close, reached = math.huge, 0, false
+		local nearest, close, reached, beside = math.huge, 0, false, 0
+		local chase = Police.CHASE[player:GetAttribute("WantedStars") or 0] or Police.CHASE[1]
+		local mode = Ride.MODES[player:GetAttribute("BikeMode") or 0] or Ride.MODES[0]
+		squad.pace, squad.match = chase.speed, Rules.studs(mode.mph)
+			* (chase.match + (squad.luck < chase.tire and -1 or 1) * Police.LONG_CHANGE
+				* math.clamp((os.clock() - squad.began - Police.LONG_CHASE) / 60, 0, 1))
 		for _, unit in squad.units do
 			if not unit.chassis.Parent then
 				continue
 			end
 			if unit.kind == "helicopter" then
 				fly(squad, unit, tracking and root.Position or squad.target, dt)
+				unit.fuel = (unit.fuel or Police.HELICOPTER_FUEL) - dt
+				if unit.fuel <= 0 then
+					unit.model:Destroy()
+					if CopDriver.onSearch then
+						task.spawn(CopDriver.onSearch, player, "fuel", false)
+					end
+					continue
+				end
 			else
 				local gap = drive(player, squad, unit, root, ground, tracking, dt)
 				nearest = math.min(nearest, gap)
 				reached = reached or gap < unit.spec.reach
+				if gap < Police.BOX_REACH then
+					beside += 1
+				end
 				if gap < 120 then
 					close += 1
 				end
@@ -457,8 +505,18 @@ RunService.Heartbeat:Connect(function(dt)
 		-- caught: a cop right beside a rider who is slow or on foot
 		local slow = humanoid.SeatPart == nil or flat(root.AssemblyLinearVelocity).Magnitude < Police.BUST_SPEED
 		squad.bust = (slow and reached and tracking and not squad.held) and squad.bust + dt or math.max(0, squad.bust - dt)
-		if squad.bust >= Police.BUST_SECONDS and CopDriver.onBust then
-			squad.bust = 0
+		-- boxed in: cops who stay right beside a moving bike slow it down and stop it
+		if beside > 0 and tracking and not squad.held then
+			squad.box += dt * (1 + 0.33 * (math.min(beside, Police.BOX_COPS) - 1)) / chase.box
+		else
+			squad.box = math.max(0, squad.box - dt / Police.BOX_FADE)
+		end
+		local percent = math.floor(math.min(squad.box, 1) * 20) * 5
+		if player:GetAttribute("BoxedIn") ~= percent then
+			player:SetAttribute("BoxedIn", percent)
+		end
+		if (squad.bust >= Police.BUST_SECONDS or squad.box >= 1) and CopDriver.onBust then
+			squad.bust, squad.box = 0, 0
 			CopDriver.onBust(player)
 		end
 	end

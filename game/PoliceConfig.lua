@@ -17,18 +17,34 @@ return {
 	SIGHT = 120,                     -- studs, before the tier's extra
 	SPAWN_DISTANCE = 150,
 	KEEP_TRACKING = 1.5,             -- seconds units still know where you are after losing sight
-	ESCAPE_SECONDS = { 10, 14, 18, 22 }, -- out of sight this long to get away, by stars
+	ESCAPE_SECONDS = { 9, 11, 13, 15 }, -- out of sight this long to get away, by stars
 	HEAD_START = 4,                  -- extra seconds before the escape clock starts
 	SEARCH_RADIUS = 120,             -- 911 search zone
 	SEARCH_SECONDS = 25,             -- it ends after this long unseen
 	SEARCH_LEAVE_SECONDS = 4,        -- or this long outside it
 	BUST_SECONDS = 2,
+	-- A chase by stars. speed: share of the units' top speed. match: the same, but against your bike's own top speed;
+	-- MATCH says how much that one counts, so slower bikes have a chance and fast ones are still chased.
+	-- tire: how likely the cops are to slow down in a long chase. Otherwise they push harder. Either way it ends.
+	-- box: seconds one cop beside you needs to stop you. Each extra cop adds a third as much again. Tuned with robot riders, see training/benchmark.
+	CHASE = { { speed = 0.72, match = 0.87, tire = 0.8, box = 11 }, { speed = 0.8, match = 0.92, tire = 0.6, box = 10 },
+		{ speed = 0.88, match = 0.93, tire = 0.4, box = 10 }, { speed = 0.96, match = 0.96, tire = 0.2, box = 10 } },
+	MATCH = 0.8,
+	LONG_CHASE = 20,                 -- seconds before they start to tire or push
+	LONG_CHANGE = 0.35,              -- how much match changes in the next minute
+	BOX_REACH = 13,                  -- studs that count as beside you
+	BOX_COPS = 3,                    -- more than this many do not make it quicker
+	BOX_FADE = 6,                    -- seconds to shake it off completely once nobody is beside you
+	BOX_SLOW = 0.2,                  -- how much slower a fully boxed in bike gets
+	REACTION = 0.3,                  -- seconds cops are behind your moves
+	HELICOPTER_FUEL = 30,            -- seconds until a helicopter has to leave; it sees over buildings
+	RIDE_OFF = 2.5,                  -- seconds cops need to get going when you ride off from a stop
 	BUST_SPEED = 14,                 -- studs a second
 	PLATE_NOTE_EVERY = 30,
 	SPEEDS = { -- studs a second; the fastest e-bike does about 94
-		bike = { top = 86, acceleration = 55, turn = 3.2, reach = 11, width = 1.6 },
-		motorcycle = { top = 91, acceleration = 65, turn = 3, reach = 11, width = 1.6 },
-		car = { top = 90, acceleration = 45, turn = 2.4, reach = 14, width = 3 },
+		bike = { top = 86, acceleration = 42, turn = 3.2, reach = 11, width = 1.6 },
+		motorcycle = { top = 91, acceleration = 46, turn = 3, reach = 11, width = 1.6 },
+		car = { top = 90, acceleration = 38, turn = 2.4, reach = 14, width = 3 },
 		helicopter = { top = 70, height = 70 },
 	},
 }

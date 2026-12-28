@@ -102,18 +102,25 @@ function Dispatcher.score(spot, seen, t, habits)
 end
 
 -- The best spot to send a cop at (x, z) to, or nil. usable(i) can rule spots out; less(i) returns 0 to 1 for spots just checked.
-function Dispatcher.choose(spots, seen, t, habits, x, z, usable, less)
-	local best, bestValue, scores, top = nil, -1, {}, -math.huge
+-- With seesFrom[i] = { spots in view from spot i }, a spot is worth everything a cop would see from there, not just itself.
+function Dispatcher.choose(spots, seen, t, habits, x, z, usable, less, seesFrom)
+	local chance, top = {}, -math.huge
+	for i, spot in ipairs(spots) do
+		chance[i] = Dispatcher.score(spot, seen, t, habits)
+		top = math.max(top, chance[i])
+	end
+	for i = 1, #spots do
+		chance[i] = math.exp(chance[i] - top) * (less and less(i) or 1)
+	end
+	local best, bestValue = nil, -1
 	for i, spot in ipairs(spots) do
 		if not usable or usable(i) then
-			scores[i] = Dispatcher.score(spot, seen, t, habits)
-			top = math.max(top, scores[i])
-		end
-	end
-	for i, spot in ipairs(spots) do
-		if scores[i] then
+			local value = chance[i]
+			for _, k in ipairs(seesFrom and seesFrom[i] or {}) do
+				value = value + chance[k]
+			end
 			local dx, dz = spot.x - x, spot.z - z
-			local value = math.exp(scores[i] - top) * (less and less(i) or 1) / (1 + math.sqrt(dx * dx + dz * dz) / 200)
+			value = value / (1 + math.sqrt(dx * dx + dz * dz) / 200)
 			if value > bestValue then
 				best, bestValue = i, value
 			end
