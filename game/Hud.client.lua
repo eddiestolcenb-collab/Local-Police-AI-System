@@ -162,6 +162,53 @@ UserInputService.InputBegan:Connect(function(input, used)
 	end
 end)
 
+-- Radar: what is around you, with the way you face at the top
+local radar = box("Frame", gui, Vector2.new(1, 0.5), UDim2.new(1, -12, 0.42, 0), UDim2.fromOffset(120, 120))
+radar.UICorner.CornerRadius = UDim.new(1, 0)
+radar.ClipsDescendants = true
+local dots, KINDS = {}, {
+	Cops = { Color3.fromRGB(255, 70, 70), 9 }, Patrols = { Color3.fromRGB(90, 150, 255), 8 }, Traps = { Color3.fromRGB(255, 255, 255), 9 },
+	Breaker = { Color3.fromRGB(255, 160, 40), 8 }, Badge = { Color3.fromRGB(255, 220, 70), 10 }, Camera = { Color3.fromRGB(190, 120, 255), 6 },
+}
+local function dot(index, x, y, kind)
+	local item = dots[index]
+	if not item then
+		item = Instance.new("Frame")
+		item.AnchorPoint, item.BorderSizePixel = MIDDLE, 0
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = item
+		item.Parent = radar
+		dots[index] = item
+	end
+	item.Position, item.Size = UDim2.fromScale(0.5 + x / 2, 0.5 + y / 2), UDim2.fromOffset(kind[2], kind[2])
+	item.BackgroundColor3, item.Visible = kind[1], true
+end
+local function drawRadar(root)
+	local count, look = 0, root.CFrame.LookVector
+	local ahead = Vector3.new(look.X, 0, look.Z).Unit
+	local right = Vector3.new(-ahead.Z, 0, ahead.X)
+	for _, folder in { "Street", "Patrols", "Traps", "Cops" } do
+		for _, model in workspace:FindFirstChild(folder) and workspace[folder]:GetChildren() or {} do
+			local kind = KINDS[folder] or KINDS[model.Name]
+			local position = model:GetAttribute("At") or model:GetAttribute("Gap") or model.PrimaryPart and model.PrimaryPart.Position
+			if kind and position and model.Name ~= "Rider" and (folder ~= "Street" or model:GetAttribute("Ready")) then -- "Rider" is undercover
+				local offset = position - root.Position
+				local x, y = offset:Dot(right) / Smart.RADAR, -offset:Dot(ahead) / Smart.RADAR
+				if x * x + y * y < 0.9 then
+					count += 1
+					dot(count, x, y, kind)
+				end
+			end
+		end
+	end
+	count += 1
+	dot(count, 0, 0, { WHITE, 6 })
+	for i = count + 1, #dots do
+		dots[i].Visible = false
+	end
+end
+
 local function number(name)
 	return player:GetAttribute(name) or 0
 end
@@ -190,9 +237,13 @@ RunService.Heartbeat:Connect(function()
 	local velocity = root and root.AssemblyLinearVelocity or Vector3.zero
 	local battery = player:GetAttribute("Battery") or 100
 	dash.Text = string.format("%d mph   Battery %d%%%s   $%d   %s", Rules.mph(Vector3.new(velocity.X, 0, velocity.Z).Magnitude),
-		battery, player:GetAttribute("Charging") and " +" or "", number("Cash"), player:GetAttribute("ProfileLabel") or "")
+		battery, (player:GetAttribute("Charging") and " +" or "") .. (player:GetAttribute("FlatTire") and "   FLAT TIRE" or ""), number("Cash"), player:GetAttribute("ProfileLabel") or "")
 	dash.TextColor3 = battery < 20 and Color3.fromRGB(255, 120, 120) or WHITE
 
+	radar.Visible = root ~= nil and player:GetAttribute("JailSeconds") == nil
+	if radar.Visible then
+		drawRadar(root)
+	end
 	local stars, jail = number("WantedStars"), player:GetAttribute("JailSeconds")
 	status.Visible = stars > 0 or jail ~= nil
 	if jail then

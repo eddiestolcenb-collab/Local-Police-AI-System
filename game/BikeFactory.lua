@@ -106,6 +106,16 @@ function BikeFactory.bike(position, yaw, color, isCop)
 	return model
 end
 
+-- Turns a cop bike into a plain-looking rider. Its lights stay hidden until CopDriver shows them.
+function BikeFactory.undercover(model)
+	local shirt, bike = Color3.fromRGB(150, 70, 60), Color3.fromRGB(70, 120, 90)
+	for name, color in { Body = shirt, ArmL = shirt, ArmR = shirt, Helmet = dark, Frame = bike, Fork = bike } do
+		model[name].Color = color
+	end
+	model.FlashRed.Transparency, model.FlashBlue.Transparency = 1, 1
+	model.Name = "Rider"
+end
+
 -- A new colour for a finished bike.
 function BikeFactory.paint(model, color)
 	model.Frame.Color, model.Fork.Color = color, color

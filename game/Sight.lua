@@ -21,7 +21,7 @@ local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
 params.IgnoreWater = true
 Sight.folders = {}
-for _, name in { "Bikes", "Cops", "Patrols", "Townspeople" } do
+for _, name in { "Bikes", "Cops", "Patrols", "Townspeople", "Traps", "Street" } do
 	local folder = Instance.new("Folder")
 	folder.Name = name
 	folder.Parent = workspace

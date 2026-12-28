@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local shared = ReplicatedStorage:WaitForChild("StealthRides")
 local Config = require(shared:WaitForChild("PowerModeConfig"))
 local Police = require(shared:WaitForChild("PoliceConfig"))
+local Smart = require(shared:WaitForChild("SmartConfig"))
 local Rules = require(shared:WaitForChild("ProfileRules"))
 local FASTEST = Rules.studs(Config.MODES[Config.MAX_MODE].mph)
 local ACCELERATION = 42
@@ -64,6 +65,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local mode = Config.MODES[player:GetAttribute("BikeMode") or 0] or Config.MODES[0]
 	local mph = (player:GetAttribute("Battery") or 100) > 0 and mode.mph or Config.EMPTY_MPH
 	local top = Rules.studs(mph + (held.Pedal and Config.PEDAL_MPH or 0))
+		* (player:GetAttribute("FlatTire") and 1 - Smart.TRAPS.flatSlow or 1)
 		* (1 - Police.BOX_SLOW * (player:GetAttribute("BoxedIn") or 0) / 100) -- cops beside you push you down
 	if throttle > 0.05 then
 		speed = towards(speed, top * throttle, (speed > top and COASTING or ACCELERATION) * dt)

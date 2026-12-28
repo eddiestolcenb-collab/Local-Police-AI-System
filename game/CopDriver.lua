@@ -16,6 +16,7 @@ local EYES = Vector3.new(0, 3, 0)
 local folder = Sight.folders.Cops
 local squads = {}  -- [player] = squad
 local patrols = {} -- eye positions of parked cops
+local undercover = {} -- { model, position }
 
 -- onBust(player) is set by Wanted. onSearch(player, kind, habit) is set by GameHooks: a smart cop was sent to that kind of place.
 local CopDriver = { onBust = nil, onSearch = nil }
@@ -131,10 +132,14 @@ local function addUnit(player, squad, kind)
 end
 
 function CopDriver.placePatrols()
-	for _, marker in Markers.list("PatrolPoints") do
+	for i, marker in Markers.list("PatrolPoints") do
 		local look = marker.CFrame.LookVector
 		local model = BikeFactory.bike(marker.Position, math.atan2(-look.X, -look.Z), WHITE, true)
 		model.PrimaryPart.Anchored = true
+		if i % Smart.UNDERCOVER_EVERY == 0 then
+			BikeFactory.undercover(model)
+			table.insert(undercover, { model = model, position = marker.Position })
+		end
 		model.Parent = Sight.folders.Patrols
 		table.insert(patrols, marker.Position + EYES)
 	end
@@ -154,7 +159,7 @@ function CopDriver.look(position, range)
 	end
 	for _, squad in squads do
 		for _, unit in squad.units do
-			if unit.chassis.Parent then
+			if unit.chassis.Parent and os.clock() > (unit.stunned or 0) then
 				try(unit.kind == "helicopter" and unit.chassis.Position or unit.chassis.Position + EYES)
 			end
 		end
@@ -200,6 +205,21 @@ function CopDriver.gotAway(player, position)
 	Dispatcher.remember(known, squad.seen, position.X, position.Z, kind)
 	player:SetAttribute("Habits", Dispatcher.pack(known))
 	return squad.target
+end
+
+-- Stops every ground unit this close for a while. Returns how many were not stopped already.
+function CopDriver.stun(position, radius, seconds)
+	local count, now = 0, os.clock()
+	for _, squad in squads do
+		for _, unit in squad.units do
+			if unit.kind ~= "helicopter" and unit.chassis.Parent and flat(unit.chassis.Position - position).Magnitude < radius
+				and now > (unit.stunned or 0) + 2 then
+				unit.stunned, unit.speed = now + seconds, 0
+				count += 1
+			end
+		end
+	end
+	return count
 end
 
 function CopDriver.setTactic(player, tactic)
@@ -281,6 +301,12 @@ local function junctionAhead(player, squad, position, velocity)
 		end
 	end
 	return best
+end
+
+-- The junction this rider is probably heading for, 90 to 280 studs away. Used for traps.
+function CopDriver.ahead(player)
+	local squad, root = squads[player], Sight.rider(player)
+	return squad and root and junctionAhead(player, squad, flat(root.Position), flat(root.AssemblyLinearVelocity))
 end
 
 -- Somewhere to look around the last place the rider was seen.
@@ -404,7 +430,7 @@ local function drive(player, squad, unit, root, ground, tracking, dt)
 	end
 
 	local toward = flat(unit.waypoint - position)
-	local want = (squad.held or squad.waitUntil and os.clock() < squad.waitUntil) and 0 or unit.want or 0
+	local want = (squad.held or os.clock() < (unit.stunned or 0) or squad.waitUntil and os.clock() < squad.waitUntil) and 0 or unit.want or 0
 	if toward.Magnitude > 2 then
 		local turn = math.atan2(-toward.X, -toward.Z) - unit.yaw
 		turn = (turn + math.pi) % (2 * math.pi) - math.pi
@@ -455,6 +481,14 @@ end
 
 RunService.Heartbeat:Connect(function(dt)
 	local flash = os.clock() % 0.5 < 0.25
+	for _, cop in undercover do -- lights on only while a chase is close by
+		local near = false
+		for player, squad in squads do
+			near = near or CopDriver.tracking(player) and (squad.target - cop.position).Magnitude < 90
+		end
+		cop.model.FlashRed.Transparency = near and (flash and 0 or 0.8) or 1
+		cop.model.FlashBlue.Transparency = near and (flash and 0.8 or 0) or 1
+	end
 	for player, squad in squads do
 		local root, humanoid = Sight.rider(player)
 		if not root then
@@ -487,7 +521,7 @@ RunService.Heartbeat:Connect(function(dt)
 				local gap = drive(player, squad, unit, root, ground, tracking, dt)
 				nearest = math.min(nearest, gap)
 				reached = reached or gap < unit.spec.reach
-				if gap < Police.BOX_REACH then
+				if gap < Police.BOX_REACH and os.clock() > (unit.stunned or 0) then
 					beside += 1
 				end
 				if gap < 120 then

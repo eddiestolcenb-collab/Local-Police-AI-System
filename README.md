@@ -111,6 +111,8 @@ invisible with CanCollide and CanQuery off. If one is missing, that feature stay
 | `PatrolPoints` | A part per parked cop, front facing where it looks | Cops who spot riders |
 | `WalkPaths` | A folder per block, with parts named 1, 2, 3... in a loop (at least 2) | Townspeople, 911 calls |
 | `Garages`, `Workshops`, `Chargers` | One or more pads each | Fading, bike changes and paying, battery |
+| `Breakers` | Parts as wide as the road, facing along it | Scaffolds to drop on cops |
+| `Cameras` | A part beside the road for each | Speed cameras |
 | `Jail` | A floor part `Yard`, and a folder `Chores` with any number of parts | Jail time |
 
 The map also needs a `SpawnLocation`, and walls around the jail yard.

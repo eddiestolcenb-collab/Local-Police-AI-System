@@ -6,7 +6,7 @@ local Config = require(shared.PowerModeConfig)
 local STUDS = 0.44704 * 3.5
 for i = 1, RIDERS do for _, k in { "B", "K" } do Phys:RegisterCollisionGroup(k .. i) end end
 for i = 1, RIDERS do for j = 1, RIDERS do Phys:CollisionGroupSetCollidable("K" .. i, "K" .. j, false) Phys:CollisionGroupSetCollidable("B" .. i, "B" .. j, false)
-	Phys:CollisionGroupSetCollidable("B" .. i, "K" .. j, i == j) end Phys:CollisionGroupSetCollidable("Bikes", "B" .. i, false) end
+	Phys:CollisionGroupSetCollidable("B" .. i, "K" .. j, i == j) end Phys:CollisionGroupSetCollidable("Bikes", "B" .. i, false) Phys:CollisionGroupSetCollidable("Cops", "K" .. i, false) end
 local bots = {}
 local Police = require(shared.PoliceConfig) local SLOW = Police.BOX_SLOW or 0
 -- R: random search, D: dispatcher, X: dispatcher and the rider changes clothes once hidden
@@ -63,7 +63,7 @@ local function begin(b)
 	local root = Instance.new("Part") root.Size, root.Transparency, root.CanCollide, root.CanQuery, root.CanTouch, root.Massless = Vector3.one, 1, false, false, false, true
 	root.CFrame = b.chassis.CFrame * CFrame.new(0, 3.2, 0) local w = Instance.new("WeldConstraint") w.Part0, w.Part1, w.Parent = b.chassis, root, root root.Parent = b.bike b.root = root
 	b.bike.Parent = Sight.folders.Bikes b.chassis:SetNetworkOwner(nil)
-	b.speed, b.queue, b.from, b.to, b.after = 0, { n.p }, a, n, choose(b, n, a) b.hiding, b.parked, b.stuck, b.wasLost, b.lost, b.found, b.changed = nil, false, 0, false, 0, 0, false
+	b.dodge, b.traps, b.flats, b.wasFlat = {}, b.traps or 0, b.flats or 0, nil b.speed, b.queue, b.from, b.to, b.after = 0, { n.p }, a, n, choose(b, n, a) b.hiding, b.parked, b.stuck, b.wasLost, b.lost, b.found, b.changed = nil, false, 0, false, 0, 0, false
 	for _, k in { "JailSeconds", "SearchZone", "EscapeIn", "HotLeft", "KnownColor", "KnownOutfit", "KnownWay", "SpawnSafe", "CopGrace" } do p:SetAttribute(k, nil) end
 	if shared:FindFirstChild("SmartConfig") then require(ride.Clues).forget(p) p:SetAttribute("BikeColor", "Green") p:SetAttribute("Outfit", "Plain") end
 	p:SetAttribute("BikeStamp", "real") p:SetAttribute("BikeECU", false) p:SetAttribute("BikeMode", b.mode) p:SetAttribute("Zone", "street") crime.testPoints(p, --POINTS--)
@@ -95,7 +95,16 @@ local function think(b, dt)
 					if best then b.hiding = best[1] b.queue = { best[2], best[1].c } b.willHide = false end end
 				if #b.queue == 0 then local n = b.after or choose(b, old, b.from) if not table.find(old.near, n) then n = choose(b, old, b.from) end b.from, b.to = old, n b.after = choose(b, n, old) b.queue = { n.p } end end
 		end end
-	local goal = b.queue[1] local away = goal - pos local top = b.top * STUDS * (1 - SLOW * (p:GetAttribute("BoxedIn") or 0) / 100)
+	local goal = b.queue[1]
+	for _, trap in Sight.folders.Traps:GetChildren() do -- steers for the gap 7 times in 10
+		if trap:GetAttribute("Gap") then
+			if b.dodge[trap] == nil then b.dodge[trap] = rng:NextNumber() < 0.7 if trap:GetAttribute("For") == p.UserId then b.traps += 1 end end
+			local gap = flat(trap:GetAttribute("Gap")) local ahead = gap - pos
+			if b.dodge[trap] and ahead.Magnitude < 90 and ahead.Magnitude > 6 and ahead.Unit:Dot((goal - pos).Unit) > 0.6 then goal = gap end
+		end
+	end
+	if p:GetAttribute("FlatTire") and not b.wasFlat then b.flats += 1 end b.wasFlat = p:GetAttribute("FlatTire")
+	local away = goal - pos local top = b.top * STUDS * (p:GetAttribute("FlatTire") and 0.7 or 1) * (1 - SLOW * (p:GetAttribute("BoxedIn") or 0) / 100)
 	local after = b.queue[2] or (not b.hiding and b.after and b.after.p) local corner = not after or (after - goal).Unit:Dot(away.Unit) < 0.8
 	if corner then top = math.min(top, math.sqrt(38 * 38 + 2 * 80 * math.max(0, away.Magnitude - 14))) end
 	return away, top
@@ -140,6 +149,6 @@ if DEBUG then task.spawn(function() while true do task.wait(2) for i = 1, 4 do l
 	local near, close = require(ride.CopDriver).near(p) local v = flat(b.chassis.AssemblyLinearVelocity).Magnitude
 	print("DBG", i, "stars", b.stars, "at", math.floor(b.root.Position.X), math.floor(b.root.Position.Y * 10) / 10, math.floor(b.root.Position.Z), "v", math.floor(v), "want", math.floor(b.speed), "gap", math.floor(near), "track", require(ride.CopDriver).tracking(p), "escape", p:GetAttribute("EscapeIn"), "parked", b.parked, "chased", p:GetAttribute("Chased"), "lost", b.lost, b.found) end end end end) end
 while true do task.wait(30) local stuck = 0 for _, b in bots do stuck += b.unstick or 0 end
-	print("BENCH", ARM, "minutes", math.floor((os.clock() - t0) / 6) / 10, "fps", math.floor(frames / 30), "worst ms", math.floor(worst * 1000), "cops", #cops:GetChildren(), "unstuck", stuck, "errors", errors) frames, worst = 0, 0
+	print("BENCH", ARM, "minutes", math.floor((os.clock() - t0) / 6) / 10, "fps", math.floor(frames / 30), "worst ms", math.floor(worst * 1000), "cops", #cops:GetChildren(), "unstuck", stuck, "errors", errors, "traps and flats", (function() local t, f = 0, 0 for _, b in bots do t += b.traps or 0 f += b.flats or 0 end return t .. "/" .. f end)()) frames, worst = 0, 0
 	local busy = false for _, b in bots do busy = busy or b.on end
 	if os.clock() > _G.benchEnd and not busy then print("BENCHDONE", ARM) break end end

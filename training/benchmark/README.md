@@ -3,20 +3,27 @@ Robot riders ride whole chases in Roblox Studio, with the real game scripts. Res
 Robots are not people: they never crash or panic, so real players will give different numbers.
 
 ## Whole chases, up to 90 seconds, no police record
+The game now, with spike strips, roadblocks and scaffolds:
+
+| | 1 star | 2 stars | 3 stars | 4 stars |
+|---|---|---|---|---|
+| Chases | 20 | 19 | 41 | 56 |
+| Got away | 80% | 68% | 24% | 21% |
+| Caught | 15% | 16% | 46% | 66% |
+| Still going | 5% | 16% | 29% | 12% |
+
+Robots do not look for scaffolds or badges, so players who use them should get away more often. They hit about one trap in four.
+With a police record (tier 2, before 3 stars was eased a little): 74 chases, 58% caught, 24% away, 18% still going.
+
+### Before the traps
 | | Chases | Caught | Got away | Still going |
 |---|---|---|---|---|
-| Before the fix | 43 | 0% | 12% | 88% |
-| **After the fix** | 63 | 46% | 48% | 6% |
+| First version | 43 | 0% | 12% | 88% |
+| Boxing in added | 63 | 46% | 48% | 6% |
 
-| After the fix | 1 star | 2 stars | 3 stars | 4 stars |
-|---|---|---|---|---|
-| Got away | 94% | 60% | 31% | 0% |
-| Caught | 6% | 27% | 69% | 87% |
+With boxing in only, robots got away 94%, 60%, 31% and 0% of the time at 1 to 4 stars.
 
-By bike speed, 38, 48 and 60 mph riders got away 32%, 43% and 67% of the time.
-With a police record (tier 2: a car, a motorcycle and a helicopter): 47 chases, 47% caught, 21% away, 32% still going after 90 seconds.
-
-## Finding a rider who is out of sight
+## Finding a rider who is out of sight (before the traps)
 | | Found again |
 |---|---|
 | Dispatcher against random search, same game | 57% of 86 and 57% of 83: a tie |

@@ -105,6 +105,16 @@ function Wanted.settle(player, reason)
 	end
 end
 
+-- One star less. The last one ends the chase.
+function Wanted.drop(player)
+	local stars = Wanted.stars(player)
+	if stars > 1 then
+		player:SetAttribute("WantedStars", stars - 1)
+	elseif stars == 1 then
+		finish(player, "lost")
+	end
+end
+
 -- They rode off from a traffic stop.
 function Wanted.rideOff(player)
 	if Wanted.start(player, Wanted.stars(player) + 1) then

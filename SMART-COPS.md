@@ -36,3 +36,12 @@ search rules (cannot weigh habits, distance, time and direction together).
 - Two answers per stop, 25 seconds. Riding off adds a star.
 - Roblox rules followed: short talks only, no AI memory between visits (that would make the game 18+), every text filtered,
   and the cop is marked as AI. The owner must say "yes, limited AI interactions" in the Maturity & Compliance questionnaire.
+
+## 4. Traps and street features
+- **Spike strips** from 2 stars, **roadblocks** with police cars from 3. Always at least 80 studs ahead, with an 11 stud gap, and the radio
+  warns you. A flat tire lasts 6 seconds, or until a garage or workshop. Spikes only hurt wanted riders.
+- **Scaffolds:** ride under one while wanted and its load drops, stopping cops for 5 seconds. It is ready again after 45.
+- **Badges:** three are hidden in alleys and plazas. Each takes one star off.
+- **Speed cameras:** over 40 mph costs $75. If you are hiding and not disguised, the picture tells cops where you are.
+- **Undercover cops:** every fourth parked cop looks like a rider and is missing from the radar. Their lights come on when a chase is close.
+- **Radar:** red cops, blue parked cops, white traps, orange scaffolds, yellow badges, purple cameras. You are the dot in the middle.

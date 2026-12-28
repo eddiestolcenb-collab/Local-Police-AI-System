@@ -13,7 +13,7 @@ def make(root,arm):
         m=re.search(r'<string name="Name">%s</string><ProtectedString name="Source"><!\[CDATA\[(.*?)\]\]>'%name,d,flags=re.S); assert m,name
         s=f(m.group(1)); d=d[:m.start(1)]+s+d[m.end(1):]
     FP='require(game:GetService("ReplicatedStorage"):WaitForChild("FakePlayers"))'
-    names=["CopDriver","Wanted","CriminalProfileServer","NCPDComplianceHook","GameHooks","CopDirector"]+(["Clues"] if arm!="old" else [])
+    names=["CopDriver","Wanted","CriminalProfileServer","NCPDComplianceHook","GameHooks","CopDirector"]+["Clues","Traps","Street"]
     for n in names: body(n,lambda s: re.sub(r'(\w+):FireClient\(',r'require(game.ReplicatedStorage.FakePlayers).fire(\1, ',s.replace('game:GetService("Players")',FP)))
     body("Filter",lambda s:'return function(text) return text end')
     def cd(s):

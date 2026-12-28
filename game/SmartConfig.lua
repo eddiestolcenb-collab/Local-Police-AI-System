@@ -30,4 +30,26 @@ return {
 	TEXT_LENGTH = 120,
 	FINE = 200, FINE_PER_TIER = 150,  -- times the stars
 	GRACE = 15,                       -- seconds cops leave you alone after a warning or a fine
+
+	-- 4. Spike strips and roadblocks
+	TRAPS = {
+		every = { nil, 35, 20, 18 },  -- seconds between traps, by stars. None at 1 star.
+		first = 12,                   -- seconds into a chase
+		seconds = 14,                 -- how long one stays
+		gap = 11,                     -- studs of road always left open
+		before = 28,                  -- studs before the junction
+		minAhead = 80,                -- never closer to the rider than this
+		roadblockStars = 3, roadblockChance = 0.6,
+		flatSeconds = 6,              -- a garage or workshop fixes it at once
+		flatSlow = 0.3,
+	},
+
+	-- 5. Scaffolds, badges and speed cameras
+	STREET = {
+		breakerMph = 15, breakerReset = 45, breakerLies = 4, stun = 5,
+		badges = 3, badgeReach = 8, badgeReset = 40,
+		cameraMph = 40, cameraReach = 24, cameraWait = 20, cameraFine = 75,
+	},
+	UNDERCOVER_EVERY = 4,             -- every so many parked cops is undercover
+	RADAR = 220,                      -- studs shown on the radar
 }

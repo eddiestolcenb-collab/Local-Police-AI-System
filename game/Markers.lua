@@ -26,6 +26,8 @@ local FEATURES = {
 	Workshops = "the workshop and paying off your record",
 	Chargers = "battery charging",
 	Jail = "jail time",
+	Breakers = "scaffolds to drop on cops",
+	Cameras = "speed cameras",
 }
 
 -- Every part in Markers.<name>. Read once, so place markers before the game starts.

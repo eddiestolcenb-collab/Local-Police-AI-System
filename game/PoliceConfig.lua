@@ -17,7 +17,7 @@ return {
 	SIGHT = 120,                     -- studs, before the tier's extra
 	SPAWN_DISTANCE = 150,
 	KEEP_TRACKING = 1.5,             -- seconds units still know where you are after losing sight
-	ESCAPE_SECONDS = { 9, 11, 13, 15 }, -- out of sight this long to get away, by stars
+	ESCAPE_SECONDS = { 10, 11, 12, 11 }, -- out of sight this long to get away, by stars
 	HEAD_START = 4,                  -- extra seconds before the escape clock starts
 	SEARCH_RADIUS = 120,             -- 911 search zone
 	SEARCH_SECONDS = 25,             -- it ends after this long unseen
@@ -27,8 +27,8 @@ return {
 	-- MATCH says how much that one counts, so slower bikes have a chance and fast ones are still chased.
 	-- tire: how likely the cops are to slow down in a long chase. Otherwise they push harder. Either way it ends.
 	-- box: seconds one cop beside you needs to stop you. Each extra cop adds a third as much again. Tuned with robot riders, see training/benchmark.
-	CHASE = { { speed = 0.72, match = 0.87, tire = 0.8, box = 11 }, { speed = 0.8, match = 0.92, tire = 0.6, box = 10 },
-		{ speed = 0.88, match = 0.93, tire = 0.4, box = 10 }, { speed = 0.96, match = 0.96, tire = 0.2, box = 10 } },
+	CHASE = { { speed = 0.74, match = 0.88, tire = 0.7, box = 11 }, { speed = 0.8, match = 0.89, tire = 0.65, box = 11 },
+		{ speed = 0.86, match = 0.9, tire = 0.55, box = 11 }, { speed = 0.96, match = 0.91, tire = 0.45, box = 12 } },
 	MATCH = 0.8,
 	LONG_CHASE = 20,                 -- seconds before they start to tire or push
 	LONG_CHANGE = 0.35,              -- how much match changes in the next minute

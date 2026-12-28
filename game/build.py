@@ -137,6 +137,9 @@ patrols = [marker("Patrol", (3, 1, 6), (x, 0, z)) for x, z in (
     (139, 139), (-139, -139), (139, -139), (-139, 139), (19, -221), (-19, 221), (221, 19), (-221, -19))]
 garage = part("Garage", (16, 0.4, 18), (-94, 0, 60), (70, 90, 130), "concrete", solid=False)
 workshop = part("Workshop", (16, 0.4, 18), (-26, 0, 60), (150, 90, 40), "concrete", solid=False)
+breakers = [marker("Breaker", (30, 1, 4), (x, 0, z)) for x, z in ((-120, 180), (120, -180), (240, 60), (-240, -60))]
+breakers += [marker("Breaker", (50, 1, 4), (x, 0, z)) for x, z in ((370, -180), (-370, 180))]
+cameras = [marker("Camera", (1, 1, 1), (x, 0, z)) for x, z in ((18, 80), (-18, -80), (258, -100), (-258, 100), (344, 40), (-344, -40))]
 JX, JZ = 700, 0  # the jail stands on its own, far from the roads
 yard = part("Yard", (70, 2, 70), (JX, -1, JZ), (120, 122, 128), "concrete")
 chores = [part("Laundry", (4, 4, 4), (JX + dx, 2, JZ + dz), (170, 140, 90)) for dx, dz in ((-28, -28), (28, -28), (28, 28), (-28, 28))]
@@ -147,6 +150,7 @@ city = folder("City", [folder("Buildings", buildings), folder("Scenery", ground)
 markers = folder("Markers", [
     folder("RoadNodes", nodes), folder("Roads", roads), folder("Zones", zones), folder("PatrolPoints", patrols),
     folder("WalkPaths", paths), folder("Chargers", chargers), folder("Garages", [garage]), folder("Workshops", [workshop]),
+    folder("Breakers", breakers), folder("Cameras", cameras),
     folder("Jail", [yard, folder("Chores", chores)])])
 
 ai = [script("ModuleScript", n, AI / f"{n}.lua") for n in ("Barks", "Filter", "AIClient")]
@@ -155,7 +159,7 @@ ai.append(script("Script", "CopDirector", AI / "CopDirector.server.lua"))
 ride = [script("ModuleScript", n, HERE / f"{n}.lua") for n in (
     "Markers", "Sight", "BikeFactory", "DispatcherBrain", "Dispatcher", "CopDriver", "Clues", "Wanted")]
 ride += [script("Script", n, HERE / f"{n}.server.lua") for n in (
-    "CriminalProfileServer", "NCPDComplianceHook", "WitnessService", "Riders", "Jail", "TrafficStop")]
+    "CriminalProfileServer", "NCPDComplianceHook", "WitnessService", "Riders", "Jail", "TrafficStop", "Traps", "Street")]
 settings = [script("ModuleScript", n, HERE / f"{n}.lua") for n in (
     "PowerModeConfig", "PoliceConfig", "ProfileRules", "SmartConfig", "ClueRules", "StopRules")]
 remotes = [item("RemoteEvent", n) for n in ("CopRadio", "GameMessage", "ResetBike", "BikeAction", "CrimeNote", "TownTalk", "TrafficStop")]
