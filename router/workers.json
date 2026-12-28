@@ -1,0 +1,5 @@
+[
+  { "url": "http://10.77.0.11:8091", "slots": 4, "role": "bark" },
+  { "url": "http://10.77.0.12:8091", "slots": 4, "role": "bark" },
+  { "url": "http://127.0.0.1:8081",  "slots": 4, "role": "coordinator" }
+]

@@ -12,3 +12,15 @@ profile.svg
 
 # Time trace
 trace.json
+
+# private or generated
+router_url.txt
+SETUP.local.md
+keys.json
+*.env
+*.log
+*.rbxlx
+*.rbxlx.lock
+__pycache__/
+venv/
+*.gguf

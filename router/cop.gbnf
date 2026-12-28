@@ -1,0 +1,5 @@
+# Cop tactic + radio callout. Radio is 1-9 words (under 10).
+root   ::= "{\"tactic\": \"" tactic "\", \"radio\": \"" radio "\"}"
+tactic ::= "PURSUE" | "FLANK" | "ROADBLOCK" | "FALL_BACK"
+radio  ::= word (" " word){0,8}
+word   ::= [A-Za-z0-9'-]{1,10} [.,!?]?
