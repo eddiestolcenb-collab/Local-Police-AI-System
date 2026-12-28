@@ -7,6 +7,7 @@ local Config = require(shared:WaitForChild("PowerModeConfig"))
 local Police = require(shared:WaitForChild("PoliceConfig"))
 local Rules = require(shared:WaitForChild("ProfileRules"))
 local CopDriver = require(script.Parent:WaitForChild("CopDriver"))
+local Clues = require(script.Parent:WaitForChild("Clues"))
 local Markers = require(script.Parent:WaitForChild("Markers"))
 local Sight = require(script.Parent:WaitForChild("Sight"))
 while not _G.NCBLCrime do
@@ -14,7 +15,10 @@ while not _G.NCBLCrime do
 end
 local crime = _G.NCBLCrime
 
-local Wanted = {}
+local Smart = require(shared:WaitForChild("SmartConfig"))
+
+-- stopper(player) is set by TrafficStop: true if being caught starts a traffic stop instead of an arrest.
+local Wanted = { stopper = nil }
 local states = {} -- [player] = { hidden, outside, reason }
 
 function Wanted.stars(player)
@@ -44,11 +48,33 @@ end
 
 -- A 911 call: police look around that spot. Seeing the rider turns it into a chase.
 function Wanted.search(player, position)
-	return Wanted.stars(player) == 0 and begin(player, Config.BYSTANDER.callStars, position)
+	if Wanted.stars(player) == 0 and begin(player, Config.BYSTANDER.callStars, position) then
+		local ride = Sight.riding(player)
+		Clues.learn(player, ride and ride.velocity)
+		return true
+	end
+	return false
+end
+
+-- A cop saw them a moment ago, so changing clothes does not help yet.
+function Wanted.watched(player)
+	local state = states[player]
+	return Wanted.stars(player) > 0 and not player:GetAttribute("SearchZone") and state ~= nil and state.hidden < 1.5
 end
 
 local function finish(player, reason)
 	local stars = Wanted.stars(player)
+	local root = Sight.rider(player)
+	if reason == "escaped" or reason == "lost" then
+		local last = root and CopDriver.gotAway(player, root.Position)
+		if last then
+			Clues.heat(player, last, stars)
+		else
+			Clues.forget(player)
+		end
+	else
+		Clues.forget(player)
+	end
 	states[player] = { reason = reason, hidden = 0, outside = 0 }
 	player:SetAttribute("SearchZone", nil)
 	player:SetAttribute("EscapeIn", nil)
@@ -72,7 +98,21 @@ local function finish(player, reason)
 	player:SetAttribute("JailOwed", nil)
 end
 
--- How the last chase ended: "escaped", "busted", "lost" (a search that found nobody) or nil. Reads it once.
+-- A traffic stop is over: "warned", "fined" or "busted".
+function Wanted.settle(player, reason)
+	if Wanted.stars(player) > 0 then
+		finish(player, reason)
+	end
+end
+
+-- They rode off from a traffic stop.
+function Wanted.rideOff(player)
+	if Wanted.start(player, Wanted.stars(player) + 1) then
+		states[player].hidden = -Police.HEAD_START
+	end
+end
+
+-- How the last chase ended: "escaped", "busted", "warned", "fined", "lost" (a search that found nobody) or nil. Reads it once.
 function Wanted.takeReason(player)
 	local state = states[player]
 	local reason = state and state.reason
@@ -83,19 +123,19 @@ function Wanted.takeReason(player)
 end
 
 -- NCPDComplianceHook calls this with whether any unit can see the rider right now.
-function Wanted.update(player, seen, position, dt)
+function Wanted.update(player, seen, position, dt, velocity)
 	local state, stars = states[player], Wanted.stars(player)
-	if not state or stars == 0 then
+	if not state or stars == 0 or player:GetAttribute("PulledOver") then
 		return
 	end
 	if seen then
 		state.hidden = 0
 		player:SetAttribute("SearchZone", nil)
 		player:SetAttribute("EscapeIn", nil)
-		CopDriver.sighted(player, position)
+		CopDriver.sighted(player, position, velocity)
 		return
 	end
-	state.hidden += dt
+	state.hidden += dt * (1 + Smart.COOL_FASTER * Clues.changed(player)) -- a rider they cannot describe is soon lost
 	local zone = player:GetAttribute("SearchZone")
 	if zone then
 		state.outside = (position - zone).Magnitude > Police.SEARCH_RADIUS and state.outside + dt or 0
@@ -113,7 +153,7 @@ function Wanted.update(player, seen, position, dt)
 end
 
 CopDriver.onBust = function(player)
-	if Wanted.stars(player) > 0 then
+	if Wanted.stars(player) > 0 and not (Wanted.stopper and Wanted.stopper(player)) then
 		finish(player, "busted")
 	end
 end

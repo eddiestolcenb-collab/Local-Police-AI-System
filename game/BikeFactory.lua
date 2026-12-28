@@ -106,6 +106,30 @@ function BikeFactory.bike(position, yaw, color, isCop)
 	return model
 end
 
+-- A new colour for a finished bike.
+function BikeFactory.paint(model, color)
+	model.Frame.Color, model.Fork.Color = color, color
+end
+
+-- A jacket and helmet over the rider's own clothes. No color takes them off.
+function BikeFactory.dress(character, color)
+	local old = character:FindFirstChild("Disguise")
+	if old then
+		old:Destroy()
+	end
+	local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+	local head = character:FindFirstChild("Head")
+	if not color or not torso or not head then
+		return
+	end
+	local disguise = Instance.new("Model")
+	disguise.Name = "Disguise"
+	piece(disguise, torso, "Jacket", torso.Size + Vector3.new(0.25, 0.1, 0.25), Vector3.zero, color)
+	piece(disguise, head, "Helmet", Vector3.one * (head.Size.Y + 0.6), Vector3.new(0, 0.15, 0), color, nil, Enum.PartType.Ball)
+	piece(disguise, head, "Visor", Vector3.new(head.Size.Y * 0.95, 0.4, 0.3), Vector3.new(0, 0.1, -(head.Size.Y + 0.6) / 2 + 0.05), dark)
+	disguise.Parent = character
+end
+
 -- officers: how many are sitting in it (1 to 4)
 function BikeFactory.car(position, yaw, officers)
 	local model, chassis = start("PoliceCar", position, yaw, Vector3.new(5.5, 3, 11), "Cops")

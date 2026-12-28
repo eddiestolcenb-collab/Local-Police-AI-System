@@ -43,7 +43,8 @@ function Hooks.isOver(player)
 end
 
 -- What the first cop shouts, by the crime that started it. Lines are in router/lines.json.
-local OPENING = { Wheelie = "wheelie", Speeding = "sped_past", OverCap = "sped_past", MissingStamp = "no_stamp", ForgedStamp = "forged_stamp" }
+local OPENING = { Wheelie = "wheelie", Speeding = "sped_past", OverCap = "sped_past", MissingStamp = "no_stamp", ForgedStamp = "forged_stamp",
+	Recognised = "most_wanted" }
 
 function Hooks.startChase(player)
 	player:SetAttribute("Chased", true)
@@ -73,8 +74,21 @@ function Hooks.endChase(player)
 	elseif reason == "escaped" then
 		message:FireClient(player, "YOU GOT AWAY!")
 		shout(player, "cop", "escaped")
+	elseif reason == "warned" then
+		message:FireClient(player, "JUST A WARNING")
+	elseif reason == "fined" then
+		message:FireClient(player, "FINE PAID")
 	else
 		message:FireClient(player, "SEARCH OVER")
+	end
+end
+
+-- The dispatcher sent a cop to look in a place. Fixed words, so no filter is needed.
+local lastSearch = setmetatable({}, { __mode = "k" })
+CopDriver.onSearch = function(player, kind, habit)
+	if os.clock() - (lastSearch[player] or -math.huge) > 5 and player.Parent then
+		lastSearch[player] = os.clock()
+		radio:FireClient(player, Barks(habit and "habit_" .. kind or "search_" .. kind))
 	end
 end
 
@@ -85,7 +99,7 @@ end
 -- No state means no callout, for example while the cops are only searching.
 function Hooks.state(player)
 	local root = Sight.rider(player)
-	if not root or not CopDriver.tracking(player) then
+	if not root or not CopDriver.tracking(player) or player:GetAttribute("PulledOver") then
 		return nil
 	end
 	local distance, nearby = CopDriver.near(player)

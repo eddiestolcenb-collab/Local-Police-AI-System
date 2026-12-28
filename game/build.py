@@ -152,11 +152,13 @@ markers = folder("Markers", [
 ai = [script("ModuleScript", n, AI / f"{n}.lua") for n in ("Barks", "Filter", "AIClient")]
 ai += [script("ModuleScript", n, HERE / f"{n}.lua") for n in ("Config", "GameHooks")]
 ai.append(script("Script", "CopDirector", AI / "CopDirector.server.lua"))
-ride = [script("ModuleScript", n, HERE / f"{n}.lua") for n in ("Markers", "Sight", "BikeFactory", "CopDriver", "Wanted")]
+ride = [script("ModuleScript", n, HERE / f"{n}.lua") for n in (
+    "Markers", "Sight", "BikeFactory", "DispatcherBrain", "Dispatcher", "CopDriver", "Clues", "Wanted")]
 ride += [script("Script", n, HERE / f"{n}.server.lua") for n in (
-    "CriminalProfileServer", "NCPDComplianceHook", "WitnessService", "Riders", "Jail")]
-settings = [script("ModuleScript", n, HERE / f"{n}.lua") for n in ("PowerModeConfig", "PoliceConfig", "ProfileRules")]
-remotes = [item("RemoteEvent", n) for n in ("CopRadio", "GameMessage", "ResetBike", "BikeAction", "CrimeNote", "TownTalk")]
+    "CriminalProfileServer", "NCPDComplianceHook", "WitnessService", "Riders", "Jail", "TrafficStop")]
+settings = [script("ModuleScript", n, HERE / f"{n}.lua") for n in (
+    "PowerModeConfig", "PoliceConfig", "ProfileRules", "SmartConfig", "ClueRules", "StopRules")]
+remotes = [item("RemoteEvent", n) for n in ("CopRadio", "GameMessage", "ResetBike", "BikeAction", "CrimeNote", "TownTalk", "TrafficStop")]
 
 doc = ('<roblox version="4">\n' + item("Workspace", "Workspace", b("StreamingEnabled", False), city + markers)
        + item("Lighting", "Lighting", '<string name="TimeOfDay">17:10:00</string><float name="Brightness">2.5</float>'
@@ -166,6 +168,7 @@ doc = ('<roblox version="4">\n' + item("Workspace", "Workspace", b("StreamingEna
        + item("ServerScriptService", "ServerScriptService", children=folder("CopAI", ai) + folder("StealthRides", ride))
        + item("StarterPlayer", "StarterPlayer", children=item("StarterPlayerScripts", "StarterPlayerScripts", children=
               script("LocalScript", "BikeControls", HERE / "BikeControls.client.lua")
+              + script("LocalScript", "TrafficStop", HERE / "TrafficStop.client.lua")
               + script("LocalScript", "Hud", HERE / "Hud.client.lua")
               + script("LocalScript", "CopRadio", AI / "CopRadio.client.lua")))
        + "</roblox>\n")

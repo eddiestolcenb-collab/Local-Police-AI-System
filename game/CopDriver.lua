@@ -4,6 +4,8 @@ local RunService = game:GetService("RunService")
 
 local Police = require(ReplicatedStorage:WaitForChild("StealthRides"):WaitForChild("PoliceConfig"))
 local BikeFactory = require(script.Parent:WaitForChild("BikeFactory"))
+local Smart = require(ReplicatedStorage.StealthRides:WaitForChild("SmartConfig"))
+local Dispatcher = require(script.Parent:WaitForChild("Dispatcher"))
 local Markers = require(script.Parent:WaitForChild("Markers"))
 local Sight = require(script.Parent:WaitForChild("Sight"))
 
@@ -13,8 +15,8 @@ local folder = Sight.folders.Cops
 local squads = {}  -- [player] = squad
 local patrols = {} -- eye positions of parked cops
 
--- onBust(player) is set by Wanted.
-local CopDriver = { onBust = nil }
+-- onBust(player) is set by Wanted. onSearch(player, kind, habit) is set by GameHooks: a smart cop was sent to that kind of place.
+local CopDriver = { onBust = nil, onSearch = nil }
 
 local function flat(v)
 	return Vector3.new(v.X, 0, v.Z)
@@ -23,6 +25,39 @@ end
 local function nodes()
 	return Markers.list("RoadNodes")
 end
+
+-- Junctions and hiding places for the dispatcher: { x, z, kind, position }
+local spots
+local function places()
+	if not spots then
+		spots = {}
+		local function add(list, kind, zone)
+			for _, part in Markers.list(list) do
+				if not zone or part:GetAttribute("Zone") == zone then
+					table.insert(spots, { x = part.Position.X, z = part.Position.Z, kind = kind, position = part.Position })
+				end
+			end
+		end
+		add("RoadNodes", Dispatcher.ROAD)
+		add("Zones", Dispatcher.ALLEY, "alley")
+		add("Zones", Dispatcher.PLAZA, "plaza")
+		add("Garages", Dispatcher.GARAGE)
+		add("Workshops", Dispatcher.GARAGE)
+	end
+	return spots
+end
+
+-- What the dispatcher has learned about each rider. Kept in the Habits attribute, which is saved with their record.
+local habits = {}
+local function habitsOf(player)
+	if not habits[player] then
+		habits[player] = Dispatcher.unpack(player:GetAttribute("Habits") or "")
+	end
+	return habits[player]
+end
+game:GetService("Players").PlayerRemoving:Connect(function(player)
+	habits[player] = nil
+end)
 
 -- Straight there if nothing is in the way, otherwise via the best road junction.
 local function route(position, goal, width)
@@ -115,7 +150,34 @@ function CopDriver.start(player)
 	local zone = player:GetAttribute("SearchZone")
 	squads[player] = { units = {}, bikes = 0, sent = { car = 0, motorcycle = 0, helicopter = 0 }, tactic = "PURSUE",
 		bust = 0, nearest = Police.SPAWN_DISTANCE, close = 0, target = zone or root.Position,
-		seenAt = zone and -math.huge or os.clock(), firstSeen = nil }
+		seenAt = zone and -math.huge or os.clock(), firstSeen = nil, checked = {} }
+end
+
+-- Everyone stops where they are, for a traffic stop.
+function CopDriver.hold(player, held)
+	local squad = squads[player]
+	if squad then
+		squad.held, squad.bust = held, 0
+	end
+end
+
+-- The rider got away and is at this position now: remember how they did it.
+function CopDriver.gotAway(player, position)
+	local squad = squads[player]
+	if not squad or not squad.seen then
+		return
+	end
+	local kind, nearest = Dispatcher.ROAD, 60
+	for _, spot in places() do
+		local distance = flat(spot.position - position).Magnitude
+		if distance < nearest then
+			kind, nearest = spot.kind, distance
+		end
+	end
+	local known = habitsOf(player)
+	Dispatcher.remember(known, squad.seen, position.X, position.Z, kind)
+	player:SetAttribute("Habits", Dispatcher.pack(known))
+	return squad.target
 end
 
 function CopDriver.setTactic(player, tactic)
@@ -136,10 +198,20 @@ function CopDriver.stop(player)
 end
 
 -- A unit can see the rider right now.
-function CopDriver.sighted(player, position)
+function CopDriver.sighted(player, position, velocity)
 	local squad = squads[player]
 	if squad then
 		squad.target, squad.seenAt = position, os.clock()
+		local moving, old, cop, nearest = flat(velocity), squad.seen, nil, math.huge
+		for _, unit in squad.units do
+			local gap = (unit.chassis.Position - position).Magnitude
+			if gap < nearest then
+				cop, nearest = unit.chassis.Position, gap
+			end
+		end
+		cop = cop or position + Vector3.new(0, 0, 80)
+		local way = moving.Magnitude > 5 and moving.Unit or old and Vector3.new(old.hx, 0, old.hz) or Vector3.new(0, 0, -1)
+		squad.seen = { x = position.X, z = position.Z, hx = way.X, hz = way.Z, speed = math.max(moving.Magnitude, 35), cx = cop.X, cz = cop.Z }
 		if not squad.firstSeen then
 			squad.firstSeen = true
 			squad.nextBackup = os.clock() + Police.FIRST_BACKUP
@@ -162,8 +234,18 @@ function CopDriver.near(player)
 	return squad.nearest, squad.close
 end
 
--- A junction ahead of the rider for a roadblock.
-local function junctionAhead(position, velocity)
+-- The junction the rider will most likely use next, for a roadblock or to cut them off.
+local function junctionAhead(player, squad, position, velocity)
+	if squad.seen then
+		local list = places()
+		local i = Dispatcher.choose(list, squad.seen, 2.5, habitsOf(player), squad.seen.x, squad.seen.z, function(k)
+			local gap = (list[k].position - position).Magnitude
+			return list[k].kind == Dispatcher.ROAD and gap > 90 and gap < 280
+		end)
+		if i then
+			return list[i].position
+		end
+	end
 	local direction = velocity.Magnitude > 5 and velocity.Unit or Vector3.new(0, 0, -1)
 	local best, bestScore = nil, -math.huge
 	for _, node in nodes() do
@@ -179,8 +261,40 @@ local function junctionAhead(position, velocity)
 end
 
 -- Somewhere to look around the last place the rider was seen.
-local function wander(squad, unit)
-	if os.clock() > unit.wander then
+local function wander(player, squad, unit, position)
+	local list, now = places(), os.clock()
+	for i, spot in list do
+		if math.abs(spot.x - position.X) < 25 and math.abs(spot.z - position.Z) < 25 then
+			squad.checked[i] = now
+		end
+	end
+	-- the first cop looks where you were last seen, the next ones follow the dispatcher, the rest look around
+	if squad.seen and unit.index > 1 and unit.index - 1 <= (Smart.SMART_UNITS[player:GetAttribute("WantedStars") or 0] or 0) then
+		local there = unit.spot and flat(list[unit.spot].position - position).Magnitude < 14
+		if not unit.spot or there or now > unit.wander then
+			unit.wander = now + Smart.SMART_EVERY
+			local taken = {}
+			for _, other in squad.units do
+				if other ~= unit and other.spot then
+					taken[other.spot] = true
+				end
+			end
+			local known, old = habitsOf(player), unit.spot
+			unit.spot = Dispatcher.choose(list, squad.seen, now - squad.seenAt + 3, known, position.X, position.Z, function(i)
+				return not taken[i]
+			end, function(i)
+				return now - (squad.checked[i] or -math.huge) < Smart.CHECKED_SECONDS and Smart.CHECKED or 1
+			end)
+			if unit.spot and unit.spot ~= old and CopDriver.onSearch then
+				local kind = list[unit.spot].kind
+				task.spawn(CopDriver.onSearch, player, Dispatcher.NAMES[kind], Dispatcher.favourite(known) == kind)
+			end
+		end
+		if unit.spot then
+			return list[unit.spot].position
+		end
+	end
+	if os.clock() > unit.wander or not unit.lookAt then
 		unit.wander = os.clock() + 6
 		local close = {}
 		for _, node in nodes() do
@@ -194,17 +308,18 @@ local function wander(squad, unit)
 end
 
 -- Where this unit wants to be, and how fast.
-local function plan(squad, unit, position, target, velocity, tracking)
+local function plan(player, squad, unit, position, target, velocity, tracking)
 	local top = unit.spec.top
 	if not tracking then
-		local goal = wander(squad, unit)
+		local goal = wander(player, squad, unit, position)
 		return goal, (goal - position).Magnitude < 12 and 0 or top * 0.7
 	end
+	unit.spot = nil
 	local gap = (target - position).Magnitude
 	local tactic = squad.tactic
 	if tactic == "ROADBLOCK" and unit.index % 2 == 1 then
 		if not squad.block or os.clock() > squad.blockUntil then
-			squad.block, squad.blockUntil = junctionAhead(target, velocity), os.clock() + 6
+			squad.block, squad.blockUntil = junctionAhead(player, squad, target, velocity), os.clock() + 6
 		end
 		if squad.block and gap > 30 then
 			local spot = squad.block + Vector3.new(unit.index * 2 - 4, 0, 0)
@@ -214,6 +329,14 @@ local function plan(squad, unit, position, target, velocity, tracking)
 	elseif tactic == "FALL_BACK" then
 		return target, gap < 90 and math.min(velocity.Magnitude * 0.8, 50) or 70
 	elseif tactic == "FLANK" and gap > 25 then
+		if unit.index % 3 == 0 and gap > 60 then -- one in three waits at the next junction
+			if not squad.block or os.clock() > squad.blockUntil then
+				squad.block, squad.blockUntil = junctionAhead(player, squad, target, velocity), os.clock() + 6
+			end
+			if squad.block then
+				return squad.block, (squad.block - position).Magnitude < 12 and 0 or top
+			end
+		end
 		local ahead = velocity.Magnitude > 5 and velocity.Unit or Vector3.new(0, 0, -1)
 		local aim = target + velocity * 1.2 + Vector3.new(-ahead.Z, 0, ahead.X) * 24 * unit.side
 		if Sight.path(target, aim, unit.spec.width) then
@@ -239,18 +362,18 @@ local function fly(squad, unit, target, dt)
 end
 
 -- Drives a ground unit and returns its distance to the rider.
-local function drive(squad, unit, root, ground, tracking, dt)
+local function drive(player, squad, unit, root, ground, tracking, dt)
 	local chassis, spec = unit.chassis, unit.spec
 	local position = chassis.Position - Vector3.new(0, chassis.Size.Y / 2, 0)
 	unit.think -= dt
 	if unit.think <= 0 then
 		unit.think = 0.2
-		local goal, speed = plan(squad, unit, position, tracking and ground or squad.target, flat(root.AssemblyLinearVelocity), tracking)
+		local goal, speed = plan(player, squad, unit, position, tracking and ground or squad.target, flat(root.AssemblyLinearVelocity), tracking)
 		unit.waypoint, unit.want = route(position, goal, spec.width), speed
 	end
 
 	local toward = flat(unit.waypoint - position)
-	local want = unit.want or 0
+	local want = squad.held and 0 or unit.want or 0
 	if toward.Magnitude > 2 then
 		local turn = math.atan2(-toward.X, -toward.Z) - unit.yaw
 		turn = (turn + math.pi) % (2 * math.pi) - math.pi
@@ -316,7 +439,7 @@ RunService.Heartbeat:Connect(function(dt)
 			if unit.kind == "helicopter" then
 				fly(squad, unit, tracking and root.Position or squad.target, dt)
 			else
-				local gap = drive(squad, unit, root, ground, tracking, dt)
+				local gap = drive(player, squad, unit, root, ground, tracking, dt)
 				nearest = math.min(nearest, gap)
 				reached = reached or gap < unit.spec.reach
 				if gap < 120 then
@@ -333,7 +456,7 @@ RunService.Heartbeat:Connect(function(dt)
 
 		-- caught: a cop right beside a rider who is slow or on foot
 		local slow = humanoid.SeatPart == nil or flat(root.AssemblyLinearVelocity).Magnitude < Police.BUST_SPEED
-		squad.bust = (slow and reached and tracking) and squad.bust + dt or math.max(0, squad.bust - dt)
+		squad.bust = (slow and reached and tracking and not squad.held) and squad.bust + dt or math.max(0, squad.bust - dt)
 		if squad.bust >= Police.BUST_SECONDS and CopDriver.onBust then
 			squad.bust = 0
 			CopDriver.onBust(player)

@@ -55,6 +55,10 @@ RunService.Heartbeat:Connect(function(dt)
 		return
 	end
 
+	if player:GetAttribute("PulledOver") then
+		speed = 0
+		return
+	end
 	local throttle, steer = seat.ThrottleFloat, seat.SteerFloat
 	local mode = Config.MODES[player:GetAttribute("BikeMode") or 0] or Config.MODES[0]
 	local mph = (player:GetAttribute("Battery") or 100) > 0 and mode.mph or Config.EMPTY_MPH

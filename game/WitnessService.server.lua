@@ -165,7 +165,8 @@ while true do
 	local riders = {}
 	for _, player in Players:GetPlayers() do
 		local ride = Sight.riding(player)
-		if ride and not player:GetAttribute("JailSeconds") and not player:GetAttribute("SpawnSafe") then
+		if ride and not player:GetAttribute("JailSeconds") and not player:GetAttribute("SpawnSafe")
+			and not player:GetAttribute("PulledOver") then
 			ride.player, ride.offence = player, offence(player, ride, dt)
 			table.insert(riders, ride)
 		end

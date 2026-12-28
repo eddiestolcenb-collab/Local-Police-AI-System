@@ -26,6 +26,11 @@ The model file (397 MB) is not in this repo. Without it, set `TRAINED = False` i
 
 `ruleTactic` in `CopDirector` follows the same rules and steps in when the AI is busy or too slow.
 
+## Smarter cops
+Clues and disguises, a dispatcher that learns how riders hide, and cops you can talk to. How it works: `SMART-COPS.md`.
+Numbers to change: `game/SmartConfig.lua`. A map needs `Zone` = `alley` or `plaza` on its zones, garages and workshops for hiding places.
+Before publishing, answer the AI questions in Roblox's Maturity & Compliance questionnaire: limited interactions, no memory between visits.
+
 ## Street lines (barks)
 The game sends a speaker and a situation, such as `cop:crashed`. The router answers with one of
 1,495 hand-written lines (about 60 for each situation), so shouts use no AI. To change them, edit `training/lines_cop.txt` or

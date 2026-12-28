@@ -17,6 +17,7 @@ local SAVED = {
 	CriminalPoints = 0, StreetCred = 0, Busts = 0, Cash = Config.CASH.start,
 	WheeliesInSight = 0, RecklessSpeedEvents = 0, StampViolations = 0, ForgeryCaught = 0, PursuitsEscaped = 0,
 	BikeStamp = starter.stamp, BikeECU = starter.ecu, BikeMode = starter.mode, BikeInfamy = 0,
+	BikeColor = "", Outfit = "Plain", Habits = "", -- Habits: what the dispatcher learned, just numbers
 }
 
 -- Saving only works once the game is published. Until then a record lasts for one visit.

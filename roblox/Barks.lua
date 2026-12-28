@@ -16,6 +16,13 @@ local lines = {
 	most_wanted = { "It's you again!", "Aren't you that wanted rider?" },
 	wrong_side = { "Wrong side of the road!", "You're going the wrong way!" },
 	illegal_bike = { "That bike has no stamp!", "Is that thing allowed here?" },
+	search_road = { "Lost visual. Watch that junction.", "One unit to the next crossing." },
+	search_alley = { "Check the alleys!", "Sweep that alley." },
+	search_garage = { "Check the garage and the workshop!", "Somebody look in the garage." },
+	search_plaza = { "Look around the plaza.", "Check behind the plaza trees." },
+	habit_alley = { "This one loves alleys. Look there first!", "Same as last time, check the alleys!" },
+	habit_garage = { "This one always hides in the garage!", "Try the garage, like last time." },
+	habit_plaza = { "This one likes the plaza. Go!", "Back to the plaza, like last time." },
 	bark = { "Hey, watch it!", "Slow down!", "Nice ride." },
 	chat = { "Sorry, busy right now. Come back soon.", "Give me a moment, rider." },
 }

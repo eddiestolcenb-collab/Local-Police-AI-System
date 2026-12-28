@@ -7,6 +7,8 @@ local UserInputService = game:GetService("UserInputService")
 local shared = ReplicatedStorage:WaitForChild("StealthRides")
 local Config = require(shared:WaitForChild("PowerModeConfig"))
 local Rules = require(shared:WaitForChild("ProfileRules"))
+local Smart = require(shared:WaitForChild("SmartConfig"))
+local ClueRules = require(shared:WaitForChild("ClueRules"))
 local bikeAction = ReplicatedStorage:WaitForChild("BikeAction")
 local player = Players.LocalPlayer
 local NAVY, RED, WHITE = Color3.fromRGB(15, 23, 42), Color3.fromRGB(170, 25, 35), Color3.new(1, 1, 1)
@@ -41,7 +43,8 @@ local dash = box("TextLabel", gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16
 local status = box("TextLabel", gui, TOP, UDim2.new(0.5, 0, 0, 12), UDim2.fromOffset(360, 40), 20)
 local note = box("TextLabel", gui, TOP, UDim2.new(0.5, 0, 0.19, 0), UDim2.fromOffset(360, 30), 16)
 local banner = box("TextLabel", gui, MIDDLE, UDim2.fromScale(0.5, 0.35), UDim2.fromOffset(420, 80), 40)
-status.Visible, note.Visible, banner.Visible = false, false, false
+local clues = box("TextLabel", gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -64), UDim2.fromOffset(440, 26), 14)
+status.Visible, note.Visible, banner.Visible, clues.Visible = false, false, false, false
 
 local function flash(label, seconds)
 	local shown = 0
@@ -112,9 +115,9 @@ end
 local summary = lines(140, 46, 230, 110, 18)
 local counters = lines(16, 166, 350, 126, 16)
 
-local bikePanel = panel("BIKE & WORKSHOP", 252)
+local bikePanel = panel("BIKE, WORKSHOP & GARAGE", 308)
 local function row(order, action)
-	local item = box("TextButton", bikePanel, TOP, UDim2.new(0.5, 0, 0, 40 + order * 52), UDim2.new(1, -24, 0, 46), 16)
+	local item = box("TextButton", bikePanel, TOP, UDim2.new(0.5, 0, 0, 40 + order * 44), UDim2.new(1, -24, 0, 40), 15)
 	item.BackgroundColor3 = Color3.fromRGB(51, 65, 85)
 	item.Activated:Connect(function()
 		bikeAction:FireServer(action)
@@ -122,6 +125,7 @@ local function row(order, action)
 	return item
 end
 local stampRow, ecuRow, modeRow, scrubRow = row(0, "stamp"), row(1, "ecu"), row(2, "mode"), row(3, "scrub")
+local paintRow, outfitRow = row(4, "paint"), row(5, "outfit")
 
 local function toggle(frame, other)
 	return function()
@@ -175,6 +179,8 @@ local function drawPanels()
 	stampRow.Text = "Compliance stamp: " .. (STAMPS[player:GetAttribute("BikeStamp")] or "None")
 	ecuRow.Text = "Limiter (ECU): " .. (player:GetAttribute("BikeECU") and "Fitted" or "Not fitted")
 	modeRow.Text = string.format("Power mode: %s, %d mph", mode.name, mode.mph)
+	paintRow.Text = string.format("Repaint bike: %s, $%d", player:GetAttribute("BikeColor") or "", Smart.PAINT_PRICE)
+	outfitRow.Text = string.format("Change outfit: %s, $%d", player:GetAttribute("Outfit") or "Plain", Smart.OUTFIT_PRICE)
 	local after, price = Rules.scrub(points)
 	scrubRow.Text = after and string.format("Pay $%d: record drops to %d points", price, after) or "Police record: clean"
 end
@@ -196,8 +202,16 @@ RunService.Heartbeat:Connect(function()
 		local escape = player:GetAttribute("EscapeIn")
 		status.BackgroundColor3 = RED
 		status.Text = string.rep("★", stars) .. string.rep("☆", Config.MAX_STARS - stars) .. "  "
-			.. (player:GetAttribute("SearchZone") and "Cops searching, get away!"
+			.. (player:GetAttribute("PulledOver") and "Pulled over"
+				or player:GetAttribute("SearchZone") and "Cops searching, get away!"
 				or escape and "Stay hidden: " .. escape or "Cops on you!")
+	end
+	local heat = player:GetAttribute("HotLeft")
+	local known = ClueRules.describe({ color = player:GetAttribute("KnownColor"), outfit = player:GetAttribute("KnownOutfit"),
+		way = player:GetAttribute("KnownWay") })
+	clues.Visible = not jail and known ~= nil and (stars > 0 or heat ~= nil)
+	if clues.Visible then
+		clues.Text = known .. (stars == 0 and string.format(". Area hot: %d s", heat) or "")
 	end
 	if profile.Visible or bikePanel.Visible then
 		drawPanels()

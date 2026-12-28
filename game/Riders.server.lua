@@ -4,6 +4,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage:WaitForChild("StealthRides"):WaitForChild("PowerModeConfig"))
+local shared = ReplicatedStorage.StealthRides
+local Smart = require(shared:WaitForChild("SmartConfig"))
+local ClueRules = require(shared:WaitForChild("ClueRules"))
 local BikeFactory = require(script.Parent:WaitForChild("BikeFactory"))
 local Markers = require(script.Parent:WaitForChild("Markers"))
 local Sight = require(script.Parent:WaitForChild("Sight"))
@@ -14,9 +17,12 @@ local crime = _G.NCBLCrime -- Wanted waited for it
 local DRAIN_PER_STUD = 0.012 -- a full battery lasts about 8,000 studs
 local CHARGE_PER_SECOND = 12
 local NEXT_STAMP = { real = "forged", forged = "none", none = "real" }
-local COLORS = { Color3.fromRGB(0, 200, 140), Color3.fromRGB(255, 140, 0), Color3.fromRGB(230, 60, 90), Color3.fromRGB(90, 160, 255) }
 
 local bikes, lastReset, lastAction, unpaid = {}, {}, {}, {}
+
+local function colorOf(entry)
+	return entry and entry[2] and Color3.fromRGB(entry[2], entry[3], entry[4]) or nil
+end
 
 local function removeBike(player)
 	if bikes[player] then
@@ -34,7 +40,7 @@ local function giveBike(player, position)
 	local character = player.Character
 	humanoid.Sit = false
 	removeBike(player)
-	local bike = BikeFactory.bike(position, 0, COLORS[player.UserId % #COLORS + 1], false)
+	local bike = BikeFactory.bike(position, 0, colorOf(ClueRules.find(Smart.BIKE_COLORS, player:GetAttribute("BikeColor"))), false)
 	bikes[player] = bike
 	bike:SetAttribute("Owner", player.UserId)
 	bike:SetAttribute("Infamy", player:GetAttribute("BikeInfamy"))
@@ -66,6 +72,10 @@ local function onCharacter(player, character)
 	end
 	task.wait(0.5)
 	if root and root.Parent and player.Parent then
+		if not ClueRules.find(Smart.BIKE_COLORS, player:GetAttribute("BikeColor")) then -- new here
+			player:SetAttribute("BikeColor", Smart.BIKE_COLORS[player.UserId % #Smart.BIKE_COLORS + 1][1])
+		end
+		BikeFactory.dress(character, colorOf(ClueRules.find(Smart.OUTFITS, player:GetAttribute("Outfit"))))
 		player:SetAttribute("Battery", 100)
 		player:SetAttribute("SpawnSafe", true) -- no new trouble until they ride off
 		giveBike(player, root.Position - Vector3.new(0, 3, 0))
@@ -120,7 +130,7 @@ end)
 
 ReplicatedStorage:WaitForChild("ResetBike").OnServerEvent:Connect(function(player)
 	local root = Sight.rider(player)
-	if root and player:GetAttribute("ProfileLoaded") and os.clock() - (lastReset[player] or 0) > 5 then
+	if root and player:GetAttribute("ProfileLoaded") and not player:GetAttribute("PulledOver") and os.clock() - (lastReset[player] or 0) > 5 then
 		lastReset[player] = os.clock()
 		giveBike(player, Markers.nearestNode(root.Position) or root.Position - Vector3.new(0, 3, 0))
 	end
@@ -143,6 +153,37 @@ local function canRefit(player)
 		return false
 	end
 	return atWorkshop(player)
+end
+
+-- Disguises work while wanted, as long as no cop is looking.
+local function canDisguise(player, place, word, price)
+	local problem = not player:GetAttribute(place) and not RunService:IsStudio() and "Go to the " .. word .. " first"
+		or Wanted.watched(player) and "Not while cops can see you"
+		or player:GetAttribute("Cash") < price and "You need $" .. price
+	if problem then
+		crimeNote:FireClient(player, problem)
+		return false
+	end
+	player:SetAttribute("Cash", player:GetAttribute("Cash") - price)
+	return true
+end
+
+function actions.paint(player)
+	if canDisguise(player, "InWorkshop", "workshop", Smart.PAINT_PRICE) then
+		local entry = ClueRules.after(Smart.BIKE_COLORS, player:GetAttribute("BikeColor"))
+		player:SetAttribute("BikeColor", entry[1])
+		if bikes[player] then
+			BikeFactory.paint(bikes[player], colorOf(entry))
+		end
+	end
+end
+
+function actions.outfit(player)
+	if player.Character and canDisguise(player, "InGarage", "garage", Smart.OUTFIT_PRICE) then
+		local entry = ClueRules.after(Smart.OUTFITS, player:GetAttribute("Outfit"))
+		player:SetAttribute("Outfit", entry[1])
+		BikeFactory.dress(player.Character, colorOf(entry))
+	end
 end
 
 function actions.stamp(player)
@@ -193,7 +234,7 @@ end
 ReplicatedStorage:WaitForChild("BikeAction").OnServerEvent:Connect(function(player, name)
 	local action = type(name) == "string" and actions[name]
 	if action and player:GetAttribute("ProfileLoaded") and not player:GetAttribute("JailSeconds")
-		and os.clock() - (lastAction[player] or 0) > 0.2 then
+		and not player:GetAttribute("PulledOver") and os.clock() - (lastAction[player] or 0) > 0.2 then
 		lastAction[player] = os.clock()
 		action(player)
 	end
